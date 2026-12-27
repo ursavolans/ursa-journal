@@ -1,0 +1,94 @@
+/* Overview. One phrase and one photograph, in the light of the current theme. */
+@property --sweep{syntax:'<percentage>';inherits:true;initial-value:100%}
+#browse.memories{
+ --m-prose:var(--font-prose,PT,Georgia,serif);--m-ui:var(--font-ui,system-ui,sans-serif);
+ --m-phrase:clamp(23px,6.3vw,31px);--m-year:clamp(52px,14vw,84px);--m-gap:clamp(52px,11vw,92px);
+ --m-label:148px;--m-window:clamp(200px,58vw,380px)
+}
+article #browse.memories .year{
+ font:300 var(--m-year)/.9 var(--m-prose);letter-spacing:-.055em;color:var(--ink);
+ margin:clamp(20px,4vw,40px) 0 0 -.04em;pointer-events:none;user-select:none;font-variant-numeric:lining-nums
+}
+.memories .memory{position:relative;padding:calc(var(--m-gap)/2) 0}
+.memories{overflow-x:clip}
+
+article #browse.memories .memory .moment{
+ display:flex;align-items:baseline;gap:12px;width:100%;min-height:44px;padding:0;border-radius:6px;text-align:left;
+ background:none;color:var(--ink);font:500 14px/1.5 var(--m-ui)
+}
+article #browse.memories .moment strong{font:400 20px/1.4 var(--m-prose);letter-spacing:-.01em}
+article #browse.memories .moment small{font:500 13px/1.5 var(--m-ui);letter-spacing:0;text-transform:none;color:var(--soft);margin:0;padding:0;background:none}
+.memories button.moment:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+
+article #browse.memories .memory .phrase{
+ display:block;width:100%;min-height:44px;padding:4px 0;border-radius:6px;background:none;text-align:left;color:var(--ink);
+ font:400 var(--m-phrase)/1.42 var(--m-prose);letter-spacing:-.018em;overflow-wrap:anywhere
+}
+.memories .words{display:block;text-wrap:pretty}
+article #browse.memories .phrase time{display:block;margin-top:10px;font:500 13px/1.5 var(--m-ui);letter-spacing:0;color:var(--soft)}
+/* The marker follows the baseline, as it does on the sheet. */
+.memories .words .gold,.memories .words .blue,.traveller .gold,.traveller .blue{
+ background:linear-gradient(var(--stroke) 0 0) 0 88%/var(--sweep) 44% no-repeat!important
+}
+.memories .gold,.traveller .gold{--stroke:#dda72c66}.memories .blue,.traveller .blue{--stroke:#62aee866}
+.memories .words .under{
+ text-decoration:none;background:linear-gradient(currentColor 0 0) 0 96%/var(--sweep) 1px no-repeat
+}
+.memories .words .under:is(.gold,.blue){
+ background:linear-gradient(currentColor 0 0) 0 96%/var(--sweep) 1px no-repeat,linear-gradient(var(--stroke) 0 0) 0 88%/var(--sweep) 44% no-repeat!important
+}
+
+/* A clean edge and the theme's own radius. The picture moves a little inside its window. */
+article #browse.memories .memory .window-photo{
+ display:block;position:relative;width:100%;height:var(--m-window);margin:4px 0 16px;padding:0;border-radius:var(--radius,14px);overflow:hidden;background:var(--line)
+}
+article #browse.memories .window-photo img{
+ position:absolute;inset:-8% 0;width:100%;height:116%;max-height:none;margin:0;object-fit:cover;border-radius:0;
+ translate:0 calc(var(--depth,0)*-6%)
+}
+.dark .memories .window-photo img{filter:brightness(.86)}
+article #browse.memories :is(.phrase,.window-photo,.moment):focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:4px}
+
+/* One month, closer. */
+.memories .closer{padding-top:18px}
+article #browse.memories .closer h2{font:400 clamp(34px,9vw,54px)/1.12 var(--m-prose);letter-spacing:-.04em;margin:4px 0 0;width:fit-content;color:var(--ink)}
+article #browse.memories .closer button{padding-left:0;color:var(--soft)}
+.memories:has(.closer){--m-phrase:clamp(19px,5.2vw,23px);--m-gap:40px;--m-window:clamp(170px,46vw,290px)}
+.memories .recollection+.recollection{margin-top:26px}
+.memories:has(.closer) .library :is(.reset,span){display:none}
+
+/* Shuffle sits with the other choices, so it never covers a thought. */
+article #browse.memories .shuffle{
+ display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;padding:0 4px 0 12px;background:none;color:var(--ink);font:600 14px/1 var(--m-ui)
+}
+.memories .shuffle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+article.frosted #browse.memories .modes small{display:none}
+@media(min-width:760px){
+ .memories .memory{display:grid;grid-template-columns:var(--m-label) minmax(0,1fr)}
+ article #browse.memories .memory .moment{display:block;align-self:start;position:sticky;top:28px;padding-top:9px}
+ article #browse.memories .moment :is(strong,small){display:block}
+}
+
+/* While reading, Cloud leaves out today's date. A single day keeps its own. */
+@media(min-height:521px){
+ article.frosted.cloud[data-light]:has(#browse:not([hidden],[data-day])){--hero:calc(var(--head) + 6px)}
+}
+.cloud:has(#browse:not([hidden],[data-day])) .mast #date{display:none}
+@media(max-width:650px){
+ .cloud:has(#browse:not([hidden],[data-day])) .mast #sync{top:calc(var(--head) - 14px)}
+}
+
+.traveller{position:fixed;z-index:7;margin:0!important;max-width:none!important;max-height:none!important;pointer-events:none;transform-origin:0 0;object-fit:cover;will-change:transform,opacity;overflow-wrap:anywhere}
+#trace{position:absolute;inset:0;pointer-events:none}
+#trace i{
+ position:absolute;border-radius:6px;transform-origin:0 50%;
+ background:radial-gradient(ellipse 60% 62%,var(--light),transparent);--light:#ffe3aad9;mix-blend-mode:multiply;filter:blur(3px);opacity:0
+}
+.dark #trace i{--light:#ffe6b05c;mix-blend-mode:screen}
+@keyframes passing-light{0%{opacity:0;clip-path:inset(0 100% 0 0)}28%{opacity:1;clip-path:inset(0)}62%{opacity:1}100%{opacity:0;clip-path:inset(0)}}
+#trace i{animation:passing-light 2.3s ease-in-out calc(.5s + var(--turn)*.16s) backwards}
+@media(prefers-reduced-motion:reduce){
+ @keyframes passing-light{0%,70%{opacity:1}100%{opacity:0}}
+ #trace i{animation:passing-light 2.3s linear}
+ .memories .window-photo img{translate:none!important}
+}

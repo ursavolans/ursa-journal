@@ -1,0 +1,10 @@
+# Cloud · shared assets
+
+Tokens, atmospheric layers, artwork and fonts of the Cloud theme, used by the application. How the theme looks and moves is in [design-spec §5.2](../../docs/design-spec.md#52-cloud-and-basic).
+
+- **Artwork.** [Morning](morning.webp) was created for this project with the built-in OpenAI image generation tool on 21 December 2026. The original 1024 × 1536 painting was encoded as WebP at quality 93. [Water](water.svg), [aurora](aurora.svg), [canopy](canopy.svg) and the [grain tile](grain.svg) are original SVG.
+- **Type.** Literata for dates and prose, Golos Text for the interface: variable WOFF2 files with Latin and Cyrillic from Fontsource 5.3.1, under the SIL Open Font License ([Literata](fonts/literata-OFL.txt), [Golos Text](fonts/golos-text-OFL.txt)).
+
+## Generation prompt
+
+Create a single original vertical 2:3 fine art watercolor and pastel sky illustration, edge to edge, to float quietly behind a journal page. View from high up inside a luminous cloud at first daylight. An expanse of luminous almost white warm air occupies the broad middle of the entire painting, especially the middle 60 percent of the width, open for writing. The top quarter shows clear delicate powder blue sky, fading toward milky white, framed asymmetrically by two billowing sculptural cumulus masses, one larger rising from the right edge, smaller whisps drifting in from the left. Gorgeous, feathered, sunlit ivory rims, translucent blush peach, just a breath of apricot gold light and cool blue-lilac shadows. A second low bank of clouds curls up from the bottom corners into the foreground. Give these clouds real depth and the irresistible tactile softness of down. Lost and found edges, fine pigment bloom on ivory cotton paper, restrained painterly grain and a few thin dry-brush wisps. Sophisticated, very high key, light filled, serene, airy, nuanced, nearly white, vastly spacious. A beautifully composed original art print. Sky only, no horizon, no ground, no objects, no characters or birds, absolutely no writing, text, interface, borders, paper sheet or mockup.

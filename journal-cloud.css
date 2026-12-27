@@ -1,0 +1,185 @@
+/* Cloud keeps the editor, margins and reading controls shared with Frosted Light. */
+article:not(.cloud)>.air,.cloud :is(.landscape,.diffused,#week),article.cloud::after,article.cloud #pane::after{display:none}
+article.frosted.cloud[data-light]{
+ --font-prose:var(--prose);--font-ui:var(--ui);--font-display:var(--prose);
+ --hero:calc(var(--head) + var(--neck) + 99px);--dock:calc(76px + max(0px, env(safe-area-inset-bottom) - 12px));
+ --sky-sub:var(--type);--sky-ink:var(--type);--sky-gold:var(--accent);--sky-shadow:none;
+ --bg:var(--paper);--panel:var(--menu);--menu-glass:var(--menu);--control-fill:var(--line);
+ --choice-fill:var(--selected);--choice-ink:var(--ink);--round:24px;
+ --glass-blur:var(--glass);--water-shadow:none;--divider:none;--shell:var(--reading-width);--float:var(--menu);--tint:var(--line);
+ --active:var(--line);--nav-active:var(--type);--rim-radius:30px;
+ background:var(--paper);font-family:var(--ui)
+}
+.cloud>.air{position:fixed;overflow:hidden}
+.cloud .air img{margin:0;max-height:none}
+.cloud .horizon svg{stroke:none}
+.cloud.quiet .air{opacity:.42}
+.cloud .mast{padding:0;grid-template-rows:var(--head) auto}
+.cloud .mast .brand{font:550 18px var(--ui)}
+.cloud .mast .brand::before{content:'✦';font-size:21px;margin-right:10px}
+.cloud .mast #date{display:block;text-align:left;font:440 var(--date)/1.28 var(--prose);margin-top:var(--neck);letter-spacing:-.04em}
+.cloud #date svg{display:none}
+.cloud #date small{display:block;margin-top:8px;font-size:14px}
+.cloud .mast #settings{font-size:20px}
+.cloud #pane{padding-top:var(--s5);box-shadow:0 12px 48px var(--ambient-shadow);transform:none}
+.cloud #pane::before{box-shadow:inset 0 1px 1px var(--rim);backdrop-filter:var(--glass)}
+.cloud #page :is(textarea,#copy,#ink,#lowerInk),.cloud #browse .entry{
+ font-family:var(--prose);line-height:1.8;font-weight:400
+}
+.cloud #tools{border:0;margin-bottom:var(--s5)}
+.cloud #tools :is(button,label){color:var(--soft)}
+article.cloud.frosted .dock{
+ display:flex;align-items:flex-end;justify-content:center;padding:0 0 max(12px,calc(env(safe-area-inset-bottom) - 12px));
+ background:linear-gradient(transparent,color-mix(in srgb,var(--paper) 78%,transparent) 42%,color-mix(in srgb,var(--paper) 94%,transparent))!important;height:var(--dock);box-shadow:none;border:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ margin:0;pointer-events:none
+}
+.cloud .dock>div{pointer-events:auto;position:relative;width:min(410px,94%);height:60px;margin:0 auto;padding:4px;gap:0}
+.cloud.quiet .dock>div{pointer-events:none}
+.cloud .dock>div::before{
+ content:'';position:absolute;inset:0 68px 0 0;background:var(--paper);border-radius:var(--pill);
+ border:1px solid var(--rim);box-shadow:var(--lift),var(--cast) 12px 24px var(--ambient-shadow)
+}
+.cloud .dock button{flex:1;display:grid;place-items:center;gap:2px;height:100%;font-size:12px;padding:4px}
+.cloud .dock [aria-pressed=true]{background:var(--selected)}
+.cloud .dock [aria-pressed=true]::after{display:none}
+article.cloud.frosted .dock #new{
+ flex:none;margin-left:10px;width:56px;height:56px;background:var(--peach);color:var(--plus-ink);box-shadow:var(--press)
+}
+.cloud #thread .sky-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 0;margin-block:18px}
+.cloud #thread .sky-options button{display:grid;justify-items:center;gap:6px;font-size:12px;padding:0;background:none}
+.sky-options button::before,.cloud #browse .entry[data-sky] time:first-child::after{
+ content:'';width:36px;height:36px;border-radius:50%;background:var(--thumbnail);box-shadow:inset 0 1px var(--rim),0 2px 6px var(--ambient-shadow)
+}
+.sky-options [aria-pressed=true]::before{outline:2px solid var(--accent);outline-offset:2px}
+.cloud #browse .entry[data-sky] time:first-child::after{float:right;width:20px;height:20px}
+.sky-option,.month-bar{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.sky-option input,.cloud #thread input[type=range]{accent-color:var(--accent)}
+.cloud #thread input[type=range]{width:100%}
+.cloud #thread .month button{padding:0;min-height:0;border-radius:50%}
+.cloud #thread .month small{margin:0;font-size:12px}
+@media(max-width:850px){
+ .cloud .mast{padding-inline:var(--gutter)}
+}
+@media(max-width:650px){
+ .cloud #pane{padding-top:0;box-shadow:none}
+ .cloud #pane::before{display:none}
+
+ .cloud #thread.appearance p:first-of-type span{display:none}
+}
+@media(max-height:520px){
+ .cloud{--head:48px;--neck:12px;--date:26px}
+ article.cloud.frosted{--hero:130px;--dock:62px}
+
+}
+@media(prefers-reduced-transparency:reduce){
+ .cloud>.air{display:none}
+}
+/* Basic uses a warm sheet, a compact toolbar and the original PT Serif. */
+article:not(.frosted){
+ --basic-edge:#88623e20;--basic-surface:#fffefaad;--basic-shade:#6844210a;
+ --basic-action:#88492f;--basic-button:#fffaf0
+}
+article.dark:not(.frosted){
+ --basic-edge:#dbe5ff24;--basic-surface:#19273bbd;--basic-shade:#02081725;
+ --basic-action:#edc896;--basic-button:#30261f
+}
+article:not(.frosted):not(.plain,.dark){background:linear-gradient(145deg,#f3ebe0,#fcf9f2 54%,#ede7dd) fixed}
+#basic{flex-wrap:wrap;gap:12px;padding:0 0 16px;border-color:var(--basic-edge)}
+#basic .brand{letter-spacing:-.04em}
+#basic .buttons{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+#basic #new{background:var(--basic-action);color:var(--basic-button)}
+#basic #settings{font:20px PT,serif}
+article:not(.frosted):not(.plain) :is(main,#browse){
+ background:var(--basic-surface);border-radius:18px;box-shadow:0 0 0 1px var(--basic-edge),0 12px 48px var(--basic-shade)
+}
+article:not(.frosted) main{padding-block:clamp(22px,4vw,48px)}
+article:not(.frosted) #browse{padding:clamp(14px,4vw,42px)}
+article:not(.frosted) main h1{letter-spacing:-.035em;margin-bottom:12px}
+article:not(.frosted) #tools{margin-bottom:26px}
+article:not(.frosted) #thread.appearance p{display:flex;align-items:center;flex-wrap:wrap}
+article:not(.frosted) #thread.appearance p span{min-width:76px;color:var(--soft)}
+@media(max-width:650px){
+ #basic{padding:8px;gap:8px}
+ #basic .buttons{width:100%;justify-content:space-between}
+ #basic .buttons button{padding-inline:4px;min-width:28px}
+ article:not(.frosted) :is(main,#browse){margin-block:18px}
+}
+
+.cloud .air{--grain:url(studies/cloud/grain.svg)}
+.cloud #thread .sky-option input{width:18px;height:18px;margin:0;padding:0}
+.cloud #thread .month button{color:#152434}
+.cloud #thread .month :is([data-sky=night],[data-sky=dusk],[data-sky=aurora]){color:white}
+.cloud #thread:not(.appearance) {backdrop-filter:var(--glass)}
+.cloud #browse[data-view=Journal] .entry::before,.cloud #browse[data-view=Journal] .entry::after{display:none}
+.cloud #browse[data-view=Journal] .entry{padding-left:0;border-top:1px solid var(--line)}
+.cloud #browse[data-view=Journal] .entry time:first-child{color:var(--type);font:500 17px/1.5 var(--prose)}
+.cloud .mast .brand{position:relative}
+.cloud .mast .brand::after{content:'✦';position:absolute;left:15px;top:-2px;font-size:9px}
+@media(min-width:851px){
+ .cloud .mast{width:min(var(--content),var(--reading-width));grid-template-columns:1fr auto}
+ .cloud .mast .brand,.cloud .mast #date{margin-left:var(--prose-left)}
+ .cloud .mast .brand{grid-column:1/-1;grid-row:1;justify-self:start;pointer-events:none}
+ .cloud .mast .utilities{grid-column:2;grid-row:1}
+ .cloud .mast .utilities{justify-self:end;padding-right:24px}
+}
+@media(max-width:650px){
+ .cloud .mast{padding-left:var(--prose-left)}
+ .cloud .mast #sync{top:calc(var(--hero) - 48px);right:var(--gutter);min-height:26px}
+ .cloud .mast #sync:not([data-state=saved]){top:var(--head);background:var(--panel);padding-inline:6px}
+ article:not(.frosted) #tools{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-inline:8px}
+ article:not(.frosted) #tools .photoPicker{padding-inline:6px}
+ article:not(.frosted) #tools:has(.delete) :is(button,.photoPicker){flex:0 0 22%;justify-content:center;overflow-wrap:anywhere}
+ article:not(.frosted) #tools:has(.delete) .delete{color:var(--soft)}
+ #basic .brand small{display:inline}
+}
+
+@media(max-width:360px){
+ article:not(.frosted) #tools:has(.delete) :is(button,.photoPicker){flex:0 0 auto}
+}
+@media(max-height:520px){
+ .cloud .mast #sync{top:calc(var(--hero) - 30px)}
+}
+.cloud #thread:is(.menu,.appearance)::before{display:none}
+.cloud #new::after{
+ content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(ellipse 20% 5% at var(--source) 0%,var(--edge-flash),transparent)
+}
+@keyframes cloud-glint{
+ 0%{transform:rotate(-60deg);opacity:0}
+ 42%{opacity:1;filter:drop-shadow(0 0 2px white)}
+ 100%{transform:rotate(80deg);opacity:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cloud #new.lit::after{animation:cloud-glint .72s ease-out}
+}
+
+#basic .brand{display:flex;align-items:center;gap:6px}
+#basic .brand #sync{margin-left:12px;letter-spacing:normal}
+@media(max-width:650px){
+ #basic .brand{width:100%}
+ #basic .brand #sync{margin-left:auto}
+ article:not(.frosted) #page{margin-left:16%;margin-right:16%}
+ article:not(.frosted) #rail{width:23%}
+ article:not(.frosted) #left{width:23%}
+ article:not(.frosted) #left .tag{right:0;max-width:100%}
+ article:not(.frosted) #left:has(.tag) #dot{transform:translateY(-32px)}
+ article:not(.frosted) #topicBox{right:auto;left:0;width:100%;padding:12px;background:var(--panel);border-radius:12px}
+ article:not(.frosted) :is(#entryHeading,#guide){margin-inline:16% 5%}
+ article:not(.frosted) #entryHeading span{display:block;margin:6px 0}
+}
+
+/* With viewport-fit=cover the backgrounds reach under the status bar; content keeps clear of it. */
+article:not(.frosted){padding-top:calc(22px + env(safe-area-inset-top));padding-inline:max(5%,env(safe-area-inset-left)) max(5%,env(safe-area-inset-right))}
+article.frosted{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+article.frosted:not(.cloud){padding-top:env(safe-area-inset-top)}
+.cloud .mast{padding-top:env(safe-area-inset-top);grid-template-rows:calc(var(--head) - env(safe-area-inset-top)) auto}
+
+/* iOS draws the status bar as a solid band in theme-color. Fade from that colour into the page so content never meets a hard edge. */
+article.frosted::before{
+ content:'';position:fixed;inset:0 0 auto;z-index:4;pointer-events:none;height:calc(env(safe-area-inset-top) + 28px);
+ background:linear-gradient(var(--chrome,transparent) env(safe-area-inset-top),transparent)
+}
+/* Keep the window frame shadow still: the passing cloud made its stripes appear to crawl across the sky. */
+.cloud .window::after{animation:none!important}
+/* Appearance stays open while themes are compared, so nothing dims the page behind it. */
+article #thread.appearance::backdrop{background:transparent}

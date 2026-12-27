@@ -1,0 +1,60 @@
+name: check
+
+# One lean job on pull requests. The WebKit suites run locally: server/README.md, "GitHub checks".
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # An empty Postgres for automated tests only. The tests create the data; the live diary is never reached.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: ursa_journal_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: platform/.bun-version
+
+      - name: Cache bun install
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('platform/bun.lock', 'server/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: Install dependencies
+        run: |
+          (cd platform && bun install --frozen-lockfile)
+          (cd server && bun install --frozen-lockfile)
+
+      - name: Check platform
+        working-directory: platform
+        run: bun run check
+
+      - name: Require archived OpenSpec changes
+        working-directory: platform
+        run: bun run check:specs:ci
+
+      - name: Check server and documentation
+        working-directory: server
+        run: bun run check

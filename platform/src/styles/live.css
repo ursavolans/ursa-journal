@@ -1,0 +1,12 @@
+/* The look of the diary. Until the switch both versions share these files, so a fix to the live
+   diary reaches this one by itself and the two cannot drift apart. page.css is the <style> of
+   journal.html (compared by test/ported.test.ts). The order is that of journal.html. */
+@import "./page.css";
+@import "../../../journal-tokens.css";
+@import "../../../journal.css";
+@import "../../../studies/cloud/tokens.css";
+@import "../../../studies/cloud/atmosphere.css";
+@import "../../../journal-cloud.css";
+@import "../../../journal-memories.css";
+@import "../../../journal-devices.css";
+@import "../../../journal-signs.css";

@@ -1,0 +1,75 @@
+@font-face{font-family:Pen;src:url(fonts/caveat-latin-500-normal.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Pen;src:url(fonts/caveat-cyrillic-500-normal.woff2);font-weight:500;font-display:swap;unicode-range:U+0400-052F}
+/* Margin signs. Shapes live in journal-signs.js; here each theme picks its hand, line and light. */
+.sign{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.sign .point{fill:currentColor;stroke:none}
+.sign :is(.glass,.air),.frosted .sign .ink,.cloud .sign.sign .glass{display:none}
+.frosted .sign .glass,.cloud .sign.sign .air{display:inline}
+article #rail#rail .sign,article #palette#palette .sign,article #browse#browse .sign{width:22px;height:22px;flex:none;stroke-width:1.5;vertical-align:middle}
+article.frosted #rail#rail .sign,article.frosted #palette#palette .sign,article.frosted #browse#browse .sign{stroke-width:1.3}
+article.cloud #rail#rail .sign,article.cloud #palette#palette .sign,article.cloud #browse#browse .sign{stroke-width:1.8}
+.frosted .sign .hollow{fill:color-mix(in srgb,currentColor 12%,transparent)}
+.cloud .sign .hollow{fill:color-mix(in srgb,currentColor 20%,transparent)}
+.frosted.dark:not(.cloud) #rail .sign{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 45%,transparent))}
+
+/* Highlight colours: a marker stroke, a lens, a soft drop. */
+article{--honey:#e6b655;--sky-mark:#84bde2}
+article.dark{--honey:#dcae58;--sky-mark:#6fafdb}
+article :is(#palette#palette,#browse#browse) .swatch.swatch{stroke:none;fill:var(--honey)}
+article :is(#palette#palette,#browse#browse) .swatch.azure{fill:var(--sky-mark)}
+.frosted:not(.cloud) .sign.swatch .glass{stroke:color-mix(in srgb,currentColor 55%,transparent);stroke-width:1}
+
+/* The palette keeps every sign and its name on one line. */
+article #palette#palette button{align-content:center;gap:4px;min-height:52px}
+article #palette#palette b{font:400 19px/22px var(--font-prose,PT,Georgia,serif)}
+article #palette#palette [aria-pressed=true]{background:var(--choice-fill,var(--line));border-radius:12px}
+article #palette#palette [aria-pressed=true] .hollow{fill:color-mix(in srgb,currentColor 38%,transparent)}
+.cloud #palette#palette{background:var(--paper)}
+@media(max-width:650px){
+ /* Three signs share the narrow margin; the palette stands in even columns. */
+ article #rail#rail .sign{width:17px;height:17px}
+ article #palette#palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(96vw,420px);justify-content:stretch}
+ article #palette#palette button{align-content:start;min-width:0;min-height:56px;padding:8px 2px 4px}
+ article #palette#palette span{line-height:1.15;text-align:center}
+}
+
+.meta .sign{margin-left:10px;color:var(--accent)}
+article #browse#browse .meta .sign{width:17px;height:17px}
+.fragment time .sign{margin-left:10px;color:var(--accent)}
+#browse details .sign{margin-right:6px}
+
+@media(prefers-reduced-motion:no-preference){
+ .arriving .sign{animation-delay:var(--since)!important}
+ /* Pen: the line is written. */
+ article:not(.frosted) .arriving .ink path{stroke-dasharray:1;animation:sign-write .6s var(--since) cubic-bezier(.4,.1,.3,1) backwards}
+ article:not(.frosted) .arriving .point{animation:sign-light .2s calc(.5s + var(--since)) backwards}
+ /* Glass: it catches the light. */
+ .frosted:not(.cloud) .arriving .sign{animation:sign-glint .8s ease-out backwards}
+ /* Cloud: it settles softly. */
+ .cloud .arriving .sign{animation:sign-settle .62s cubic-bezier(.2,.9,.3,1) backwards}
+}
+@keyframes sign-write{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sign-light{from{opacity:0}}
+@keyframes sign-glint{0%{opacity:0;transform:rotate(-24deg) scale(.8)}45%{opacity:1;filter:drop-shadow(0 0 7px var(--accent))}100%{transform:none}}
+@keyframes sign-settle{0%{opacity:0;transform:translateY(7px) scale(.6)}60%{opacity:1;transform:translateY(-1px) scale(1.1)}100%{transform:none}}
+
+/* Notes in the margin are written over the page with another pen, in the colour of the signs.
+   Windows, the feed and Marginalia keep their own type. */
+article #page#page .voice span{font:500 22px/1.14 Pen,var(--font-prose,PT,Georgia,serif);color:var(--accent);-webkit-line-clamp:6}
+article #page#page .voice:hover span{color:var(--ink)}
+article #page#page .voice q{color:var(--soft)}
+article #page#page .voice time{margin-top:5px}
+
+/* The dots come and go softly. With a mouse they wait until the page is touched or in use. */
+@media(min-width:651px){
+ article #page#page :is(#dot,#add){transition:opacity .5s ease,scale .5s cubic-bezier(.2,.7,.25,1),visibility .5s}
+ article #page#page #add.away{opacity:0!important;scale:.4;visibility:hidden;pointer-events:none}
+ article.quiet #page#page :is(#dot,#add){scale:.4}
+ article #page .leaving{position:absolute;pointer-events:none;padding:0}
+}
+@media(min-width:651px) and (hover:hover) and (pointer:fine){
+ article #page#page:not(:hover,:focus-within) :is(#dot,#add){opacity:0;scale:.4}
+}
+@media(prefers-reduced-motion:reduce){
+ article #page#page :is(#dot,#add){transition:none}
+}

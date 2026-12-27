@@ -1,0 +1,40 @@
+schema: spec-driven
+skillsScope: project
+
+# Kept short: link to the specifications rather than pasting them.
+# A rule that contains ": " must be quoted, otherwise OpenSpec drops the rules of that artifact.
+context: |
+  Rules for this repository: AGENTS.md. Read it first.
+  docs/ is the source of truth: what and why in docs/product-spec.md, look and layout in docs/design-spec.md,
+  how it is built in docs/tech-spec.md, details that must survive in docs/baseline.md. Cite sections; never contradict them.
+  openspec/specs/ adds checkable scenarios for what changes have touched. It does not repeat docs/.
+  Write every artifact in plain English and say "the owner", never a name. Diary text in examples is fictitious;
+  Russian appears only there.
+  The live diary holds real entries: no plan may test, seed, reset or replace its database.
+  Changes to the storage contract (docs/tech-spec.md sections 3 to 5) need the owner's explicit agreement.
+
+rules:
+  proposal:
+    - Only an issue that changes what the diary does or how it looks gets a change. Fixes and chores get none.
+    - "Name the GitHub issue (`#<n>`) and the docs/ sections that change."
+    - "Add `x-issue: <n>` to the change's .openspec.yaml. Use exactly that key: OpenSpec ignores `x-` keys, `bun run check:specs` verifies that `x-issue` is a positive integer, and any other unknown key fails the strict validation."
+    - Say what is out of scope, and list decisions that wait for the owner.
+  specs:
+    - Reuse a capability from openspec/specs/. Name a new one after a part of the diary, never after the change.
+    - Describe what the person sees or keeps, not the code. Cite the docs/ section in the requirement text.
+    - "A delta that creates a capability starts with `## Purpose`, one or two sentences (at least 50 characters). Without it the archived spec gets a placeholder and fails the strict check."
+    - One behaviour per requirement (keep descriptions under 500 characters; add a new requirement instead of growing an existing MODIFIED one).
+    - Cover iPhone, iPad and desktop, and the three themes, when the behaviour differs between them.
+  design:
+    - State the effect on existing entries, unsent edits and backups, or that there is none.
+  tasks:
+    - Include a test for every scenario, or say why it can only be checked on a real device.
+    - "Include updating docs/ in the same pull request, replacing the old text in place."
+    - "End with `bun run check` in platform/ and server/, then showing the owner the result before the pull request."
+    - Mark every tracked task `- [x]` before archiving; `bun run check:specs` runs `openspec validate --archived` and fails on incomplete tasks.
+
+operations:
+  archive:
+    guidance:
+      - "Archive the change in the same pull request that implements it, as its last commit, after the owner has seen the result and before the merge. Never leave an unarchived change on `main` or defer archiving to a follow-up pull request."
+      - "After archiving, run `bun run check:specs:ci` inside `platform/`. It verifies the strict validation, the tasks of archived changes and `x-issue`, and fails while any unarchived change remains in `openspec/changes/`."

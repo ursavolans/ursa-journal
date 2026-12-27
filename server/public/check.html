@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sync check · Ursa Journal</title>
+<link rel="stylesheet" href="/_journal/login.css">
+<style>
+  body{display:block;padding:16px}
+  main{width:min(760px,100%);margin:0 auto}
+  h1{font-size:22px;margin-bottom:4px}
+  .note{color:var(--muted);font-size:15px;margin:0 0 16px}
+  #status{position:sticky;top:0;background:var(--paper);padding:8px 0;font-size:16px;border-bottom:1px solid var(--line);z-index:1}
+  #status b{font-weight:700}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .row button{margin:0}
+  textarea{width:100%;min-height:180px;font:inherit;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink)}
+  ul{list-style:none;padding:0;margin:0}
+  li{padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
+  li.sel{font-weight:700}
+  small,.muted{color:var(--muted);font-size:14px}
+  .conflict{border:1px solid #a2412f;border-radius:10px;padding:12px;margin:12px 0}
+  .conflict pre{white-space:pre-wrap;font:inherit;font-size:15px;margin:6px 0;max-height:160px;overflow:auto}
+  img{max-width:160px;border-radius:8px;display:block;margin:6px 0}
+  #log{font-size:13px;color:var(--muted);max-height:180px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+  <div id="status">…</div>
+  <h1>Sync check</h1>
+  <p class="note">Technical page for testing storage and sync on fictitious text. It is not the journal.</p>
+
+  <div class="row">
+    <button id="new">New test entry</button>
+    <button id="comment">Comment on first sentence</button>
+    <button id="continue">Continue in new entry</button>
+    <label class="muted" style="display:inline-flex;align-items:center;gap:6px">Photo <input id="photo" type="file" accept="image/*" style="font-size:16px;padding:4px"></label>
+    <button id="copy">Copy unsaved text</button>
+  </div>
+  <div id="conflicts"></div>
+  <textarea id="text" placeholder="Select or create an entry" disabled></textarea>
+  <div id="details" class="muted"></div>
+  <h2 style="font-size:18px;font-weight:400">Entries</h2>
+  <ul id="list"></ul>
+  <div class="row">
+    <a href="/api/export">Download everything</a>
+    <form method="post" action="/logout" style="margin:0"><button>Sign out</button></form>
+  </div>
+  <div id="log"></div>
+</main>
+<script src="/_journal/anchors.js"></script>
+<script src="/_journal/journal-store.js"></script>
+<script>
+(async () => {
+  const $ = (s) => document.querySelector(s);
+  const log = (s) => { $("#log").textContent = `${new Date().toLocaleTimeString()} ${s}\n` + $("#log").textContent.slice(0, 4000); };
+  let store;
+  try { store = await UrsaJournalStore.open({ device: navigator.platform || "browser" }); }
+  catch (e) { if (e.status === 401) location.href = "/login?next=/_journal/check.html"; return; }
+  let current = null;
+  let shownText = "";
+
+  const fmt = (s) => {
+    const st = store.status();
+    const local = st.localSaving ? "" : ` · <b>Local storage unavailable: unsent text is lost on reload — copy it</b>`;
+    return `<b>${st.label}</b>${st.pending ? ` · ${st.pending} pending` : ""}${st.conflicts ? ` · ${st.conflicts} conflict(s)` : ""} · space <b>${st.space}</b> · build ${store.build || "?"}${local}`;
+  };
+  const render = () => {
+    $("#status").innerHTML = fmt();
+    const entries = store.all("entry").sort((a, b) => b.writtenAt.localeCompare(a.writtenAt));
+    $("#list").innerHTML = "";
+    for (const e of entries) {
+      const li = document.createElement("li");
+      li.className = e.id === current ? "sel" : "";
+      li.textContent = `${e.localDate} ${e.localTime} · ${(e.text.split("\n")[0] || "(empty)").slice(0, 70)}${e.pending ? " · saving" : ""}${e.held ? " · conflict" : ""}`;
+      li.onclick = () => select(e.id);
+      $("#list").append(li);
+    }
+    renderDetails();
+    renderConflicts();
+  };
+  const renderDetails = () => {
+    if (!current) { $("#details").textContent = ""; return; }
+    const e = store.get("entry", current);
+    if (!e) { $("#details").textContent = "Entry deleted."; return; }
+    const frs = store.all("fragment", (f) => f.entryId === current);
+    const parts = [`${e.localDate} ${e.localTime} ${e.tz} · v${e.version}`];
+    for (const f of frs) {
+      const cs = store.all("comment", (c) => c.fragmentId === f.id);
+      const ls = store.all("link", (l) => l.fragmentId === f.id);
+      parts.push(`«${f.quote.slice(0, 40)}» [${f.signs.join(" ")}] at ${f.start}–${f.end}${f.detached ? " detached" : ""} · ${cs.length} comment(s): ${cs.map((c) => c.text).join(" / ")} · ${ls.length} continuation(s)`);
+    }
+    for (const l of store.backlinks(current)) {
+      const f = store.get("fragment", l.fragmentId);
+      parts.push(`↩ continues «${(f?.quote || "").slice(0, 40)}» — <a href="#" data-back="${l.sourceEntryId}">back to the source passage</a>`);
+    }
+    for (const a of store.all("attachment", (a) => a.entryId === current)) parts.push(`<img src="${store.photoUrl(a.id)}" alt="">`);
+    $("#details").innerHTML = parts.join("<br>");
+    for (const a of $("#details").querySelectorAll("[data-back]")) a.onclick = (ev) => { ev.preventDefault(); select(a.dataset.back); };
+  };
+  const renderConflicts = () => {
+    $("#conflicts").innerHTML = "";
+    for (const c of store.conflicts()) {
+      const box = document.createElement("div");
+      box.className = "conflict";
+      box.innerHTML = `<b>Two versions of ${c.type}</b><div class="muted">This device</div><pre></pre><div class="muted">Server (another device)</div><pre></pre>`;
+      const [mine, theirs] = box.querySelectorAll("pre");
+      mine.textContent = c.mine.deleted ? "(deleted)" : (c.mine.text ?? JSON.stringify(c.mine));
+      theirs.textContent = c.server?.text ?? JSON.stringify(c.server);
+      const row = document.createElement("div"); row.className = "row";
+      for (const [label, choice] of [["Keep this device's", "mine"], ["Keep server's", "theirs"], ["Keep both, joined", "both"]]) {
+        const b = document.createElement("button"); b.textContent = label;
+        b.onclick = () => store.resolveConflict(c.type, c.id, choice === "both" ? { ...c.mine, text: `${c.server.text}\n\n${c.mine.text}` } : choice);
+        row.append(b);
+      }
+      box.append(row); $("#conflicts").append(box);
+    }
+  };
+  const select = (id) => {
+    current = id;
+    const e = store.get("entry", id);
+    $("#text").disabled = !e;
+    $("#text").value = shownText = e ? e.text : "";
+    render();
+  };
+
+  // Every keystroke goes to the adapter at once (it keeps it locally and batches the upload).
+  // Fragment anchors move with the text in the same atomic save.
+  $("#text").addEventListener("input", () => {
+    const text = $("#text").value;
+    const old = shownText;
+    shownText = text;
+    const frs = store.all("fragment", (f) => f.entryId === current && !f.detached);
+    const moved = UrsaAnchors.rebase(old, text, frs);
+    const changedFrs = moved.filter((f) => f.removed || f.start !== store.get("fragment", f.id).start || f.end !== store.get("fragment", f.id).end);
+    if (!changedFrs.length) { store.put("entry", current, { text }); return; }
+    store.atomic((tx) => {
+      tx.put("entry", current, { text });
+      for (const f of changedFrs) {
+        if (f.removed) tx.put("fragment", f.id, { detached: true });
+        else tx.put("fragment", f.id, { start: f.start, end: f.end, quote: f.quote, prefix: f.prefix, suffix: f.suffix });
+      }
+    });
+  });
+  $("#new").onclick = () => {
+    const { id } = store.createEntry("Тестовая запись. Утро, берёза за окном, иней на перилах.");
+    select(id);
+  };
+  const firstSentence = (e) => {
+    const end = Math.max(1, (e.text.indexOf(".") + 1) || Math.min(e.text.length, 40));
+    return UrsaAnchors.makeAnchor(e.text, 0, end);
+  };
+  const ensureFragment = (e) => {
+    const existing = store.all("fragment", (f) => f.entryId === e.id && f.start === 0);
+    if (existing[0]) return existing[0].id;
+    const id = store.newId();
+    store.put("fragment", id, { entryId: e.id, ...firstSentence(e), signs: ["☆"], color: null, underline: false, detached: false });
+    return id;
+  };
+  $("#comment").onclick = () => {
+    const e = current && store.get("entry", current); if (!e) return;
+    const fid = ensureFragment(e);
+    const n = UrsaJournalStore.localNow();
+    store.put("comment", store.newId(), { fragmentId: fid, writtenAt: n.writtenAt, tz: n.tz, text: `Комментарий ${n.localTime}` });
+  };
+  $("#continue").onclick = () => {
+    const e = current && store.get("entry", current); if (!e) return;
+    const fid = ensureFragment(e);
+    const { id } = store.createEntry("Продолжение: ");
+    store.put("link", UrsaJournalStore.ids.link(fid, id), { fragmentId: fid, sourceEntryId: e.id, targetEntryId: id, continuation: true });
+    select(id);
+  };
+  $("#photo").onchange = async (ev) => {
+    const f = ev.target.files[0]; if (!f || !current) return;
+    try { await store.uploadPhoto(f, { entryId: current }); log("photo uploaded"); }
+    catch (e) { log(`photo not uploaded: ${e.message}`); alert("Photo needs a connection to the server."); }
+    ev.target.value = "";
+  };
+  $("#copy").onclick = async () => {
+    const t = store.unsavedText() || $("#text").value;
+    try { await navigator.clipboard.writeText(t); }
+    catch { const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    log("copied");
+  };
+
+  store.on("status", () => { $("#status").innerHTML = fmt(); });
+  store.on("change", ({ records, origin }) => {
+    if (origin === "remote") {
+      for (const r of records) if (r.updatedAt) log(`${r.type} arrived ${Date.now() - Date.parse(r.updatedAt)} ms after the server saved it`);
+      // Never replace text under the cursor while this device has unsent changes for it.
+      const e = current && store.get("entry", current);
+      if (e && !e.pending && !e.held && e.text !== $("#text").value && document.activeElement !== $("#text")) { $("#text").value = shownText = e.text; }
+    }
+    render();
+  });
+  store.on("conflict", (c) => { log(`conflict on ${c.type}`); render(); });
+  store.on("protected", ({ result }) => log(`not deleted: ${JSON.stringify(result.detail)}`));
+  store.on("error", ({ result }) => log(`error: ${result.status} ${JSON.stringify(result.detail)}`));
+  store.on("signed-out", () => location.href = "/login?next=/_journal/check.html");
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "ursa-journal-server",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "start": "bun scripts/migrate.ts && bun src/main.ts",
+    "dev": "bun --watch src/main.ts",
+    "demo": "bun --env-file=.env.demo scripts/seed-demo.ts && bun --env-file=.env.demo src/main.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun scripts/migrate.ts",
+    "seed:demo": "bun scripts/seed-demo.ts",
+    "backup": "bun scripts/backup.ts",
+    "restore": "bun scripts/restore.ts",
+    "verify-backup": "bun scripts/verify-backup.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test test",
+    "personal": "bun --env-file=.env scripts/migrate.ts && bun --env-file=.env src/main.ts",
+    "test:webkit": "bun test/webkit-acceptance.ts",
+    "test:e2e": "bun test/journal-e2e.ts",
+    "test:baseline": "bun test/baseline/behaviour.ts",
+    "test:motion": "bun test/baseline/motion.ts",
+    "test:pictures": "bun test/baseline/pictures.ts",
+    "check": "bunx tsc --noEmit && bun test --timeout 15000 test",
+    "offsite": "bun scripts/offsite.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "drizzle-kit": "^0.31.11",
+    "playwright": "1.65.1",
+    "typescript": "^7.0.2"
+  }
+}

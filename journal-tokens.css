@@ -1,0 +1,105 @@
+/* Frosted Light · Quiet Air. Optical roles follow Ursa Today 211 / 212. */
+@font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(fonts/manrope-latin-wght-normal.woff2)}
+@font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url(fonts/manrope-cyrillic-wght-normal.woff2);unicode-range:U+0400-052F,U+2116}
+.frosted{
+ --font-ui:Manrope,system-ui,sans-serif;
+ --font-prose:PT,Georgia,serif;
+ --font-display:Georgia,PT,serif;
+ --fs-tiny:11px;--fs-small:12px;--fs-ui:13px;--fs-body:14px;--fs-input:16px;--fs-h2:18px;--fs-title:24px;
+ --fs-hero:clamp(32px,5.4vw,48px);
+ --sp-1:2px;--sp-2:4px;--sp-3:6px;--sp-4:8px;--sp-5:10px;--sp-6:12px;--sp-7:16px;
+ --sp-8:20px;--sp-9:24px;--sp-10:32px;--sp-11:40px;
+ --pill:999px;--radius:14px;--round:24px;--rim-radius:22px;
+ --control:40px;--plus:44px;--icon:20px;--date-size:31px;--indicator:3px;
+ --hero:220px;--dock:calc(68px + env(safe-area-inset-bottom));--scene:662px;--pull:min(32svh,250px);
+ --shell:1120px;--gutter:5%;--content:calc(100% - var(--gutter)*2);
+ --prose-left:20%;--prose-right:15%;--week:440px;--drawer:370px;--dock-width:620px;
+ --offset:calc(var(--hero) + var(--dock) + 150px);
+ --dock-ink:#1b2c47;--reading:760px;--rail-max:116px;--date-offset:74px;--search-space:88px;
+ --ease:cubic-bezier(.3,.7,.2,1);
+ --sky-base:#426187;--sky-ink:#f8fbff;--sky-sub:#e6f0fc;--sky-gold:#ffe4ba;
+ --sky-shadow:0 1px 6px #0a173099;--sky-veil:linear-gradient(#19365965,transparent 52%),linear-gradient(112deg,#18335b9e,transparent 84%);
+ --sky-surface:#19315288;--sky-active:#ffebc6;--sky-halo:0 0 12px #ffc89266,inset 0 0 10px #fff3cb36;
+ --shine:radial-gradient(ellipse at 82% 43%,#ffe4b848,transparent 22%),radial-gradient(ellipse at 62% 15%,#8ccec83d,transparent 31%);
+ --ink:#142944;--soft:#435975;--accent:#775022;--line:#233f642e;--bg:#edf3f7;--panel:#f3f8fc;
+ --tint:#375b7712;--active:#9b652e20;--rim:#ffffffb8;--handle:#698097;--danger:#942d33;
+ --sheet:linear-gradient(125deg,#f9fdff54,transparent 40%),linear-gradient(#edf5fbde,#ecf3f9f2 45%,#eef4f8 100%);
+ --dock-fill:#e4edf9f7;--float:#f3f8fcf5;--focus:#995415;--shadow:0 12px 50px #08163538;
+ --glow:0 -3px 16px #07102042;--diffusion:blur(1.2px);--grain-opacity:.48;
+ --hl-gold:#dda72c59;--hl-blue:#62b4ed57;--hl-active:#d98e4966;
+}
+/* Daylight through satin glass. Distances are measured from the moving lip. */
+.frosted:not(.dark,.plain){
+ --scene:max(100lvh,662px);--sky-base:#6091a9;
+ --sky-veil:linear-gradient(112deg,#18335b7a,transparent 83%),linear-gradient(#19365940,transparent 300px);
+ --sky-shadow:0 1px 5px #0e2e4fa6;
+ --sheet:
+  linear-gradient(116deg,#ffffff70,transparent 20%) 0 0/100% 640px no-repeat,
+  radial-gradient(ellipse 20% 380px at 72% 210px,#fffbe938,transparent),
+  radial-gradient(ellipse at 42% 42%,#f3fcff7d,transparent 67%) 0 0/100% 470px no-repeat,
+  linear-gradient(175deg,#e1f6ff42,#f3faff14 40%,transparent 80%) 0 0/100% 158px no-repeat,
+  linear-gradient(to bottom,#eefaff26,#f1faff4a 72px,#f2faff7a 168px,#edf8ff92 360px,#e6f4fbcb 740px);
+ --glass-rim:inset 0 1px #ffffffeb,inset 0 3px 1px #ecfbff6b,inset 0 5px 3px -1px #44668836,
+  inset 1px 0 #ffffff98,inset -1px 0 #fffef4b0,inset 0 12px 18px -9px #f8ffffda,
+  inset 9px 0 14px -11px #2c617632,inset -7px 0 12px -8px #86bbcc4a;
+ --rim-light:linear-gradient(105deg,#fffe,#fff1 25%,#fff6 56%,#fff2 66%,#fffdec 84%,#fff6);
+ --grip-inset:inset 0 1px 1px #182f4b77,0 1px 1px #ffffffd9;
+ --divider:linear-gradient(90deg,transparent,var(--line) 22%,var(--line) 78%,transparent);
+ --fab-surface:linear-gradient(145deg,#f4faff,#cbe3f7);--dock-ink:#10223d;
+ --fab-shadow:inset 0 1px 1px white,inset 0 -1px 2px #3f77993d,0 2px 8px #1e405333;
+ --nav-active:#194367;--nav-active-glow:0 1px 5px #448acd99,0 -1px 1px #fff;
+ --shine:radial-gradient(ellipse 20% 180px at 82% 320px,#fff6c472,transparent),radial-gradient(ellipse 32% 166px at 62% 117px,#93dfde2e,transparent);
+ --water-shadow:0 1px 1px #f1fbff70;
+ --sky-surface:#193152a8;
+ --handle:#526982;--line:#253e5a36;--ink:#112942;--soft:#344e67;--accent:#70421d;
+ --diffusion:blur(1px);--glow:0 -1px 1px #2b536e57,0 -8px 26px #153d5d24;
+ --dock-fill:linear-gradient(112deg,#edf7fdf0,#d4e6f5f2 54%,#fff2e4ed);
+ --dock-shadow:0 -6px 22px #234d6d1a,inset 0 1px #ffffffd9;
+ --float:linear-gradient(122deg,#f6fcffe8,#e0eff8f2 66%,#fff5eae6);
+ --glass-blur:blur(18px) saturate(125%);
+ --grain-opacity:.42;
+}
+.frosted.dark{
+ --sky-base:#0e1e37;--sky-veil:linear-gradient(112deg,#0b193442,transparent 74%);
+ --ink:#f5f9fc;--soft:#c2d4e8;--accent:#ffe4ba;--line:#ffffff29;--bg:#101e35;--panel:#192c49;
+ --tint:#cae7ff15;--active:#ffdda61a;--rim:#ebf8ff85;--handle:#d9e8f7;--danger:#ffb6b0;
+ --sheet:linear-gradient(125deg,#c7e9ef1c,transparent 38%),linear-gradient(#0d1a2ebd,#0e1b30c7 22%,#0c182ce6 72%,#0c182bf7 100%);
+ --dock-fill:#10223df7;--float:#162945f5;--focus:#ffebc6;--shadow:0 12px 50px #030c2266;
+ --hl-gold:#e5b34e60;--hl-blue:#65b5e966;--hl-active:#ffce7473;
+}
+@media(max-width:850px){
+ .frosted{--content:100%;--hero:192px;--rim-radius:19px;--prose-left:17%;--prose-right:14%;--fs-hero:40px}
+}
+@media(max-width:650px){
+ .frosted{--prose-left:13%;--prose-right:16%;--fs-hero:clamp(28px,8.6vw,38px);--week:100%;--plus:42px}
+}
+@media(max-height:520px){
+ .frosted{--hero:118px;--dock:52px;--fs-hero:28px;--pull:28svh}
+}
+/* Reading surfaces share the sheet's light, with calmer contrast behind controls. */
+.frosted{
+ --menu-glass:radial-gradient(ellipse 52% 85% at 92% 0%,#fff0ccf2,transparent),
+  radial-gradient(ellipse at 6% 88%,#b4e1e6a8,transparent 57%),
+  linear-gradient(125deg,#f6fcff,#dbeaf8 54%,#e8effa);
+ --menu-shadow:inset 0 1px 1px #fff,0 -1px 1px #52748835,0 12px 48px #102e5033;
+ --menu-veil:#102a4229;--reading-dock:linear-gradient(112deg,#edf7fd,#d4e6f5 54%,#fff2e4);
+ --control-fill:linear-gradient(120deg,#f8fdff8a,#e5f4fc70);
+ --control-light:inset 0 1px #ffffffc4,0 2px 6px #2948610a;
+ --choice-fill:linear-gradient(120deg,#ffffffed,#daedfcde);
+ --choice-shadow:inset 0 1px #fff,0 2px 8px #2f608023;
+ --choice-ink:#133f61;--axis:#315c7c40;--point:#386788;--point-halo:#effaffc4;
+ --rule:linear-gradient(90deg,transparent,var(--line) 14%,var(--line) 86%,transparent);
+ --axis-x:6px;--point-size:8px;--option-row:50px;--caption:92px;
+}
+.frosted.dark{
+ --menu-glass:radial-gradient(ellipse at 98% 0%,#b6886966,transparent 48%),
+  radial-gradient(ellipse at 6% 88%,#306b7059,transparent 60%),
+  linear-gradient(145deg,#253f5d,#10213d 68%,#142a46);
+ --menu-shadow:inset 0 1px #ecf8ff80,0 12px 48px #030e2459;
+ --menu-veil:#030d2138;--reading-dock:#10223d;
+ --control-fill:linear-gradient(120deg,#a4d6ff1f,#738ca514);
+ --control-light:inset 0 1px #f4fbff38,0 2px 6px #0411280f;
+ --choice-fill:linear-gradient(120deg,#a5d6ff42,#cceaff24);
+ --choice-shadow:inset 0 1px #ffffff57,0 2px 8px #0e1c3833;
+ --choice-ink:#f4faff;--axis:#a9d1f447;--point:#ffe4ba;--point-halo:#ffce8459;
+}

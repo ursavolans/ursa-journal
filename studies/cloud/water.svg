@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="210" viewBox="0 0 480 210">
+  <filter id="pool" x="-25%" y="-50%" width="150%" height="200%">
+    <feTurbulence baseFrequency=".009 .024" numOctaves="2" seed="12" result="wave"/>
+    <feDisplacementMap in="SourceGraphic" in2="wave" scale="89" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation=".85"/>
+  </filter>
+  <g filter="url(#pool)" fill="none" stroke="white" stroke-width="2.4">
+    <path d="M-50 10Q50 55 130 10T310 12T550 8M-50 60Q50 20 130 59T320 46T550 59M-50 90Q60 60 150 100T300 99T550 83M-50 130Q50 170 120 125T320 140T550 121M-50 182Q35 123 135 180T340 180T550 160"/>
+    <path opacity=".65" d="M30-40Q110 70 14 112T52 250M130-50Q32 37 130 79T110 240M217-50Q129 50 200 93T188 250M320-30Q222 27 310 96T280 250M380-30Q480 55 390 120T410 250M470-30Q390 55 472 128T460 260"/>
+  </g>
+</svg>

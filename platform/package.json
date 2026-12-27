@@ -1,0 +1,57 @@
+{
+  "name": "ursa-journal-platform",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --bun vite dev --port 3001",
+    "build": "bun --bun vite build",
+    "start": "bun prod/migrate.ts && bun prod/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test --timeout 15000 src test",
+    "test:e2e": "bun run build && bun test --timeout 60000 ./e2e/foundation.webkit.ts",
+    "lint": "oxlint .",
+    "format": "oxfmt .",
+    "check": "bun run lint && bun run format --check && bun run typecheck && bun run check:specs && bun run test",
+    "check:specs": "bun ../tooling/check-openspec.ts && bun test ../tooling/check-openspec.test.ts",
+    "check:specs:ci": "bun ../tooling/check-openspec.ts --require-archived",
+    "audit": "bun audit",
+    "db:generate": "bun --bun drizzle-kit generate",
+    "seed:demo": "bun prod/seed-demo.ts",
+    "backup": "bun prod/backup.ts",
+    "restore": "bun prod/restore.ts",
+    "verify-backup": "bun prod/verify-backup.ts",
+    "offsite": "bun prod/offsite.ts"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.4.2",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "drizzle-kit": "^0.31.11",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.98.0",
+    "playwright": "1.65.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "overrides": {
+    "esbuild": "^0.25.0",
+    "tar": "^8.1.9"
+  }
+}

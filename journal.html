@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ursa Journal</title>
+<style>
+@font-face{font-family:PT;src:url(fonts/pt-serif-latin-400-normal.woff2)}
+@font-face{font-family:PT;src:url(fonts/pt-serif-cyrillic-400-normal.woff2);unicode-range:U+0400-052F}
+*{box-sizing:border-box}
+body{margin:0;font:14px system-ui}
+article{--ink:#333331;--soft:#766f65;--line:#87755535;--accent:#995331;--bg:#faf8f3;--panel:#fffefa;background:var(--bg);color:var(--ink);min-height:100svh;padding:22px 5% 90px}
+article.dark{--ink:#e0e6f4;--soft:#aab8cf;--line:#bccbea38;--accent:#ffcf91;--bg:#101829;--panel:#212c40}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:4px;transition:opacity .55s}
+header{max-width:1070px;margin:auto;border-bottom:1px solid var(--line);padding-bottom:14px}
+.brand{font:23px PT,serif}
+small{font:11px system-ui;text-transform:uppercase;letter-spacing:2px;color:var(--soft)}
+button{cursor:pointer;font:inherit;color:inherit;background:none;border:0;border-radius:22px;min-width:40px;min-height:40px;padding:0 12px}
+button[aria-pressed=true]{background:var(--line)}
+@media(hover:hover){button:hover{background:var(--line)}}
+main{max-width:660px;margin:36px auto}
+nav{justify-content:center;margin-bottom:32px;color:var(--soft)}
+nav button{min-height:34px}
+h1{font:normal 28px PT,serif;margin:0 0 20px;transition:opacity .55s}
+h1 span{font:13px system-ui;color:var(--soft);margin-left:14px}
+#page{position:relative;margin-right:108px}
+textarea,#copy,#ink,#lowerInk{display:block;width:100%;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;font:18px/1.85 PT,Georgia,serif;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:4}
+textarea{background:transparent;color:inherit;position:relative;min-height:250px;caret-color:var(--accent)}
+#copy{position:absolute;top:0;left:0;color:transparent;pointer-events:none}
+#paint{position:absolute;inset:0;pointer-events:none}
+#paint i{position:absolute;background:#d3a23940;border-radius:2px}
+#paint i.active{background:#e2a53770;box-shadow:0 1px var(--accent)}
+#rail{position:absolute;left:100%;width:108px;top:0;bottom:0}
+#rail button{position:absolute;left:6px;color:var(--accent);font:23px Georgia;padding:0;min-height:34px}
+#rail #add{color:var(--soft);opacity:0;transition:opacity .18s}
+#page:hover #add,#add:focus-visible,#page:focus-within #add{opacity:.68}
+#rail #add.line:after{content:'';display:block;margin:auto;height:30px;width:2px;background:currentColor}
+#palette{position:fixed;z-index:3;display:flex;padding:4px;border:1px solid var(--line);border-radius:26px;background:var(--panel);box-shadow:0 6px 25px #1e130e18;color:var(--accent);font:22px Georgia}
+#palette button{padding:0}
+#palette{transform-origin:var(--origin,center) bottom;transition:opacity .19s ease,transform .28s cubic-bezier(.2,.7,.25,1)}
+#palette.below{transform-origin:var(--origin,center) top}
+#palette.resting{opacity:0;transform:translateY(5px) scale(.93);pointer-events:none}
+#palette.below.resting{transform:translateY(-5px) scale(.93)}
+#rail button.symbol{left:calc(var(--slot)*33.333%);width:33.333%;min-width:0;min-height:30px;transition:color .22s}
+#rail button.symbol:hover{color:var(--ink);background:none}
+#palette .limit{font:13px system-ui;padding:9px 14px}
+#rail #add{pointer-events:none}
+#page:hover #add,#add:focus-visible,#page:focus-within #add{pointer-events:auto}
+@media(prefers-reduced-motion:reduce){#palette{transition:none}}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:12px 0;color:var(--soft);font-size:13px}
+.quiet :is(header,nav,h1,footer,#add){opacity:0!important;pointer-events:none}
+dialog{background:var(--panel);color:inherit;border:1px solid var(--line);width:min(440px,93%);border-radius:20px;padding:20px}
+dialog::backdrop{background:#11131933}
+#list button{display:block;text-align:left;width:100%;padding:14px;line-height:1.55}
+@media(max-width:600px){
+ article{padding:14px 14px 70px}
+ main{margin:20px auto}
+ .brand small{display:none}
+ nav{margin-bottom:20px}
+ button{padding:0 9px}
+ h1{font-size:21px}
+ h1 span{margin-left:8px}
+ #page{margin-right:84px}
+ #rail{width:84px}
+ #rail button{left:0}
+ textarea,#copy,#ink,#lowerInk{font-size:17px}
+}
+main,#browse{max-width:950px;margin:42px auto}
+#page{margin-left:20%;margin-right:15%}
+h1,footer,#back{margin-left:20%}
+#left{position:absolute;right:100%;width:30%;top:0;bottom:0}
+#left button{position:absolute;right:34px;max-width:calc(100% - 34px);overflow-wrap:anywhere;color:var(--accent);padding:4px 8px;min-height:32px;text-align:right}
+#left #dot{right:0;font:22px Georgia;min-width:32px;text-align:center;color:var(--soft)}
+.quiet #dot{opacity:0}
+article{background:radial-gradient(ellipse at 42% 28%,#fffef9 12%,#faf8f3 53%,#ece7dc) fixed}
+article.dark{background:radial-gradient(ellipse at 50% 34%,#1d2b45 0%,#152139 52%,transparent 86%),linear-gradient(#0b1528dc,#0b1425f7),url(frost-sky.webp) center/cover fixed}
+#topicBox{position:absolute;right:calc(100% + 9px);width:calc(30% - 8px);z-index:2;text-align:right}
+#topicBox input{font-size:16px;text-align:right;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;outline:none;margin:0}
+#topicBox button{padding:4px;min-width:0;min-height:34px;text-align:right}
+#choices{max-height:30svh;overflow:auto}
+#choices button{display:block;width:100%}
+#topicBox #cancel{color:var(--soft)}
+#page:has(#topicBox:not([hidden])) #left{visibility:hidden}
+#palette{border-radius:14px;max-width:96vw;flex-wrap:wrap}
+#palette button{display:grid;place-items:center;padding:4px 10px}
+#palette span{font:12px system-ui;color:var(--ink)}
+#key{display:grid;gap:10px;padding:14px 0;color:var(--accent);border-bottom:1px solid var(--line);margin-bottom:14px}
+@media(max-width:650px){#topicBox{width:41%;right:101%}#topicBox button{font-size:12px}#palette button{padding:3px 6px}}
+#browse{max-width:700px}
+#browse h1{margin:24px 0}
+#browse button{color:var(--accent)}
+#browse .entry{display:block;width:100%;text-align:left;border-radius:0;border-top:1px solid var(--line);padding:20px 0;font:18px/1.65 PT,serif;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+time,.meta{display:block;font:13px/2 system-ui;color:var(--soft)}
+input{padding:10px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;font:inherit;width:100%;margin:10px 0}
+summary{cursor:pointer;padding:15px 0}
+#browse .item{display:flex;border-top:1px solid var(--line);padding:6px;align-items:center}
+.item button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
+header{flex-wrap:wrap}
+#topicBox button{color:var(--accent);overflow-wrap:anywhere}
+@media(max-width:650px){article{padding:10px 6px}#page{margin-right:66px;margin-left:25%}#left{width:42%}#left button{font-size:11px;padding:2px}#rail{width:64px}header button{padding:4px;font-size:12px}#browse{padding:10px}}
+#thread{position:fixed;inset:auto 2vw auto auto;margin:0;width:min(342px,96vw);max-height:80dvh;overflow:auto;box-shadow:0 12px 50px #10172a24;overflow-wrap:anywhere}
+#thread::backdrop{background:transparent}
+#thread textarea{min-height:84px;max-height:180px;overflow:auto;border-bottom:1px solid var(--line);font-size:16px}
+#thread button,#sources button,.actions button{color:var(--accent);min-height:34px;padding:4px 8px}
+#thread p,#thread blockquote{margin:10px 0;white-space:pre-wrap;line-height:1.55}
+#thread blockquote{font:16px/1.5 PT,serif;border-left:2px solid var(--accent);padding-left:12px;max-height:100px;overflow:auto}
+#thread .link{display:block;width:100%;text-align:left;border-radius:4px;padding:10px 0}
+#sources{margin:0 0 18px 20%}
+#rail svg,#palette svg,.actions svg{width:20px;height:20px;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.actions{margin-bottom:20px;display:flex;flex-wrap:wrap}
+#browse .fragment{border-top:1px solid var(--line);padding-top:12px}
+#browse .fragment .entry{border:0;padding:7px 0}
+#paint i{background:transparent}
+#paint i.active{background:#e2a53770}
+.gold{background:#daa62b55!important}
+.blue{background:#60aed858!important}
+.under{text-decoration:underline;text-underline-offset:4px}
+#paint i.under{border-bottom:1px solid currentColor}
+select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);padding:7px;margin:6px}
+#ink,#lowerInk{position:absolute;top:0;left:0;pointer-events:none;color:var(--ink)}
+#page textarea{color:transparent;-webkit-text-fill-color:transparent}
+#page textarea,#copy,#ink,#lowerInk{font-size:var(--size,18px)}
+#tools{margin:0 0 18px 20%;color:var(--soft);transition:opacity .4s}
+.quiet #tools,.quiet #sources{opacity:0}
+#warning{position:fixed;bottom:8px;left:8px;background:#a33;color:white;z-index:100}
+article.plain{background:var(--bg)}
+img{display:block;max-width:100%;max-height:330px;margin:12px auto}
+a{color:var(--accent)}
+.sky{position:relative;background:radial-gradient(ellipse at top,#243858,#0e1729);border-radius:16px;overflow:auto}
+.sky div{position:absolute;text-align:center;width:144px}
+#browse .sky button{color:#ffe2ae;font:15px PT;overflow-wrap:anywhere;padding:3px}
+.sky svg{position:absolute;inset:0;pointer-events:none}
+@media(max-width:650px){#tools{margin-left:5%;font-size:12px}#tools button{padding:4px}#palette span{font-size:10px}}
+@media(pointer:coarse){#rail #add{opacity:.7;pointer-events:auto}}
+#thread .continue{display:block;background:var(--line);padding:8px 14px}
+#thread small{display:block;margin:6px 0 12px;text-transform:none;letter-spacing:0;font-size:13px}
+#page textarea::placeholder{color:var(--soft);-webkit-text-fill-color:var(--soft)}
+.photoPicker{display:inline-flex;position:relative;align-items:center;vertical-align:middle;min-height:40px;padding:0 12px;border-radius:22px;overflow:hidden}
+.photoPicker:has(:focus-visible){background:var(--line)}
+@media(hover:hover){.photoPicker:hover{background:var(--line)}}
+.photoPicker input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#photoStatus{display:block;overflow-wrap:anywhere}
+#sync{font:12px system-ui;color:var(--soft)}
+#entryPhoto{display:block;width:65%;margin:0 15% 0 20%;padding:12px 0;border-radius:0;min-height:0}
+#page #entryPhoto{width:100%;margin:0;left:0;z-index:1}
+#page textarea+textarea{position:absolute;left:0}
+.journalPhoto{display:block;max-height:none;width:100%;margin:0 auto;height:auto}
+.journalPhoto.medium{width:50%}
+.journalPhoto.small{width:28%}
+.journalPhoto.attached{margin-left:0}
+.journalPhoto.attached.small{max-width:76px}
+.journalPhoto.crop{aspect-ratio:16/9;object-fit:cover}
+#thread .journalPhoto{max-height:180px;object-fit:contain;margin:14px auto}
+#thread .journalPhoto.crop{object-fit:cover}
+#thread select{max-width:95%}
+#browse .journalPhoto{margin-block:12px}
+@media(max-width:650px){main>#entryPhoto{width:calc(75% - 66px);margin-left:25%}}
+</style>
+<link rel="stylesheet" href="journal-tokens.css">
+<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="studies/cloud/tokens.css">
+<link rel="stylesheet" href="studies/cloud/atmosphere.css">
+<link rel="stylesheet" href="journal-cloud.css">
+<link rel="stylesheet" href="journal-memories.css">
+<link rel="stylesheet" href="journal-devices.css">
+<link rel="stylesheet" href="journal-signs.css">
+<article hidden>
+    <div class="air" aria-hidden="true">
+      <img data-src="studies/cloud/morning.webp" alt="">
+      <div class="window"><div class="panes"></div></div>
+      <div class="horizon">
+        <svg viewBox="0 0 400 80" preserveAspectRatio="none">
+          <path d="M400 24Q388 36 360 35T313 46L173 55Q312 53 400 44Z"/>
+          <path d="M0 13Q18 19 41 30T116 44L240 55Q80 48 0 38Z"/>
+          <path d="M400 50Q356 47 340 55L210 62L400 57ZM0 49L155 58L0 56Z"/>
+        </svg>
+      </div>
+      <div class="weather">
+        <i style="left:4%;top:62%;width:7px"></i>
+        <i style="left:9%;top:70%;width:11px"></i>
+        <i style="left:13%;top:65%;width:4px"></i>
+        <i style="left:32%;top:4%;width:6px"></i>
+        <i style="left:52%;top:56%;width:5px"></i>
+        <i style="left:57%;top:7%;width:12px"></i>
+        <i style="left:62%;top:13%;width:4px"></i>
+        <i style="left:73%;top:70%;width:17px"></i>
+        <i style="left:80%;top:78%;width:6px"></i>
+        <i style="left:93%;top:62%;width:9px"></i>
+        <i style="left:89%;top:75%;width:5px"></i>
+        <i style="left:22%;top:66%;width:4px"></i>
+      </div>
+      <div class="motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+<header id="basic"><div class="brand">✧ Ursa <small>Journal</small></div><div class="buttons"></div></header>
+<div class="landscape" aria-hidden="true"><canvas id="lake"></canvas></div>
+<header class="mast">
+ <div class="brand">Ursa Journal</div>
+ <div class="utilities">
+  <button hidden id="sync" aria-live="polite"></button>
+  <button id="theme" aria-label="Day"></button><button id="settings" aria-label="Appearance">Aa</button>
+ </div>
+ <button id="date" aria-label="Calendar"></button>
+ <div id="week" role="group" aria-label="Entries by day"></div>
+</header>
+<footer class="dock" aria-label="Journal navigation"><div>
+ <button id="sheet">Sheet</button><button id="journal">Journal</button><button id="desk">Open</button>
+ <button id="focus">Focus</button><button id="menu" hidden aria-haspopup="dialog">Menu</button><button id="new" title="New entry" aria-label="Write"></button>
+</div></footer>
+<button hidden id="warning">Unsaved · Copy journal</button>
+<div id="pane">
+<div class="diffused" aria-hidden="true"><canvas id="haze"></canvas></div>
+<section hidden id="browse"></section><main><button hidden id="back">← Back</button>
+<nav hidden aria-label="Margin controls"><button>Plus</button><button>Dot</button><button>Line</button><button>Margin</button></nav>
+<h1 id="entryHeading"></h1>
+<div id="tools"></div><div id="sources"></div><button id="entryPhoto" aria-label="Photo layout" hidden></button><div id="page">
+<div id="left"><button id="dot" title="Add topic" aria-label="Add topic">•</button></div><div id="topicBox" hidden><form><input required aria-label="Topic" autocomplete="off" placeholder="Topic…"><div id="choices"></div><button id="apply">Add</button> <button type="button" id="cancel">Cancel</button></form></div>
+<div id="copy" aria-hidden="true"></div>
+<div id="ink"></div><div id="paint"></div>
+<textarea aria-label="Freewriting" spellcheck="false" rows="1"></textarea>
+<div id="rail"><button id="add" title="Mark paragraph" aria-label="Mark paragraph">＋</button></div>
+</div>
+<footer id="guide"><span id="status">Left dot · Topics　 Right dot · Marks</span></footer>
+</main></div>
+<div id="palette" role="toolbar" aria-label="Mark selection" hidden></div>
+<dialog id="thread"></dialog></article>
+<script src="journal-signs.js"></script>
+<script>
+const $=s=>document.querySelector(s)
+let field=$('textarea')
+const paper=$('article'), mirror=$('#copy'), palette=$('#palette'), rail=$('#rail'), add=$('#add')
+const signs={'☆':'Revisit','✧':'Insight','□':'Task','↗':'Explore further','?':'Question'}
+const sample='Я вышла к озеру ещё до завтрака и долго стояла на мостках. Было так тихо, что я слышала, как по другой стороне бухты кто-то идёт по гравию. Мне вдруг захотелось запомнить этот звук. И вот я думаю, что каждый раз, когда говорю «хочу жить у воды», я представляю себе именно эти десять минут до начала дня. В городе я почти всегда отдаю их телефону. Интересно, что будет, если завтра я выйду из дома сразу, как проснусь? Даже не обязательно идти далеко, можно просто дойти до старой яблони во дворе, посмотреть, остались ли ещё на ветках яблоки. Надо спросить у соседки, кто её посадил. Она однажды рассказывала, что раньше здесь был целый сад.'
+let store=null,demo=location.search==='?demo',key='ursa.journal.v1.'+(demo?'demo':'personal')
+function example(phrase,sign){
+ const start=sample.indexOf(phrase)
+ return {start,end:start+phrase.length,sign}
+}
+let data={text:sample,notes:[example('запомнить','☆'),example('звук','↗'),example('эти десять минут до начала дня','✧'),example('Надо спросить у соседки, кто её посадил.','□')]}
+function uid(){if(store)return store.newId();return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function entry(text,date,...names){
+ return {id:uid(),text,date,notes:[],tags:names.map((name,i)=>({name,pos:Math.max(0,text.split('\n').slice(0,i*2).join('\n').length+(i?1:0))}))}
+}
+let entries=[
+ entry('Сегодня я впервые проснулась раньше будильника. На кухне ещё темно. Слышно, как сосед внизу мелет кофе.\n\nКажется, я наконец называю эту квартиру домом.','2026-12-17','Утро','Дом'),
+ entry('Весь день переставляла стол. Теперь из-за монитора видно старую яблоню.\n\nХочу завтра до работы сесть здесь с красками.','2026-09-11','Дом','Творчество'),
+ {...data,date:'2025-09-19',tags:[{name:'Утро',pos:0},{name:'Дом',pos:sample.indexOf('жить у воды')}]},
+ entry('Снилось, что все комнаты нашего старого дома выходят в один сад.','2025-04-04','Дом'),
+ entry('Утром рисовала тени от чашки.','2024-06-03','Творчество'),
+ entry('Решили переезжать. Заберу с собой черенок от маминой герани.\n\nВот чего мне будет не хватать по утрам — света в старой кухне.','2023-02-13','Дом','Утро')]
+const seed=entry('Хочу попробовать целый месяц фотографировать одно и то же дерево.\n\nИнтересно, когда я перестану искать удачный кадр и начну замечать само дерево?','2026-01-03','Творчество')
+const first=entry('Нашла свою берёзу. Растёт у остановки, так что мимо не пройду.','2026-01-12','Творчество')
+const second=entry('Сегодня на снимке впервые заметила, как сильно ветки тянутся к воде.','2026-02-18','Творчество')
+seed.notes=[{start:0,end:seed.text.indexOf('\n'),sign:'↗',links:[first.id,second.id],comments:[{date:'2026-01-11',text:'Завтра возьму с собой камеру.'},{date:'2026-02-20',text:'Уже больше месяца. Хочу продолжать до весны.'}]},{start:seed.text.indexOf('Интересно'),end:seed.text.length,sign:'?',under:true}]
+entries[0].notes=[{start:entries[0].text.indexOf('Кажется'),end:entries[0].text.length,color:'gold',under:true}]
+entries[1].notes=[{start:0,end:entries[1].text.indexOf('.')+1,color:'blue'}]
+entries.splice(2,0,second,first,seed)
+entries[3].dream=true
+second.photo='forest.jpg'
+entries.unshift(entry('Вечером разложила снимки для фотокниги. На каждом втором — свет из окна.','2026-12-17','Фотокнига'))
+entries.push(
+ {...entry('Вода сегодня тёплая с утра. Плавала до буйка и обратно. Хочу запомнить, как пахнут доски, когда их нагрело солнце.','2026-07-08','Дом'),photo:'lake.jpg'},
+ entry('Весь вечер пересаживала герань. Соседка принесла землю и рассказала, что яблоню во дворе посадил её отец.','2026-07-21','Дом'),
+ {...entry('Поднялась на холм до дождя. Отсюда видно обе дороги к дому.','2025-10-12','Дом'),photo:'hills.jpg'},
+ entry('Первый снег. В комнате сразу стало светлее, можно читать у окна без лампы.','2025-11-16','Утро'))
+// A question from last autumn finds its answer the next summer.
+data.notes[1].comments=[{date:'2025-10-02',text:'Гравий хрустел точно так же у бабушкиного дома.'}]
+data.notes[3].links=[entries.find(e=>e.date==='2026-07-21').id]
+entries.sort((a,b)=>b.date.localeCompare(a.date))
+entries.forEach((e,i)=>{e.id??=uid();e.time=i?'08:24':'19:10'})
+let db={entries:demo?entries:[],collections:[],defaults:[]},blocked=false
+let lastSaved=null
+try{lastSaved=localStorage.getItem(key);db=JSON.parse(lastSaved)||db}catch{blocked=true}
+entries=db.entries
+data=entry('',new Date().toLocaleDateString('sv-SE'))
+let mode='Plus', target=null, active=null, point=0, before=null
+function save(){
+ if(!entries.includes(data)&&(data.text||data.tags.length||data.photo||data.title||data.keep)){
+ entries.unshift(data)
+ rememberSky()
+ }
+ if(!data.time&&entries.includes(data)){
+ const now=new Date();data.date=today();data.time=now.toTimeString().slice(0,5);stamp()
+ }
+ if(store)return syncJournal()
+ try{
+  if(blocked||localStorage.getItem(key)!==lastSaved)throw Error()
+  const next=JSON.stringify(db)
+  localStorage.setItem(key,next);lastSaved=next;$('#warning').hidden=true
+ }
+ catch{$('#warning').hidden=false}
+}
+function rects(start,end){
+ if(splitAt>=0&&photoGap&&start<splitAt&&end>splitAt)return [...rects(start,splitAt),...rects(splitAt,end)]
+ const range=document.createRange()
+ range.setStart(mirror.firstChild,start)
+ range.setEnd(mirror.firstChild,end)
+ return [...range.getClientRects()].map(r=>photoGap&&start>=splitAt?new DOMRect(r.x,r.y+photoGap,r.width,r.height):r)
+}
+const maxMarks=3
+const groups=new Map()
+function lineAt(rect){
+ const center=rect.top-mirror.getBoundingClientRect().top+rect.height/2
+ return Math.floor(center/parseFloat(getComputedStyle(field).lineHeight))
+}
+function draw(){
+ if($('main').hidden)return
+ mirror.textContent=field.value+'\u200b'
+ field.style.height='0px'
+ field.style.height=field.scrollHeight+'px'
+ renderText($('#ink'),data);layoutPhoto();drawTags()
+ const bounds=mirror.getBoundingClientRect()
+ $('#paint').replaceChildren()
+ rail.querySelectorAll('.symbol').forEach(el=>el.remove())
+ groups.clear()
+ for(const note of [...data.notes].sort((a,b)=>a.start-b.start)){
+  const lines=rects(note.start,note.end)
+  if(!lines.length)continue
+  for(const line of lines){
+   const bar=document.createElement('i')
+   bar.note=note
+   bar.className=styleOf(note)
+   bar.classList.toggle('active',active===note)
+   Object.assign(bar.style,{left:line.left-bounds.left+'px',top:line.top-bounds.top+line.height*.62+'px',width:line.width+'px',height:line.height*.42+'px'})
+   $('#paint').append(bar)
+  }
+  const center=lines[0].top-bounds.top+lines[0].height/2
+  const line=lineAt(lines[0])
+  if(!groups.has(line))groups.set(line,{center,notes:[]})
+  for(const kind of icons(note))groups.get(line).notes.push({note,kind})
+ }
+ for(const {center,notes} of groups.values()){
+  notes.slice(0,maxMarks).forEach(({note,kind},index)=>{
+   if(index===2&&notes.length>3)kind="…"
+   const symbol=document.createElement('button')
+   symbol.className='symbol'
+   symbol.style.top=center-15+'px'
+   symbol.style.setProperty('--slot',index)
+   symbol.ariaLabel=(labels[kind]||'More')+' · '+data.text.slice(note.start,note.end)
+   icon(symbol,kind);signArrives(symbol,note,kind)
+   symbol.onpointerenter=symbol.onfocus=()=>previewNote(note)
+   symbol.onpointerleave=symbol.onblur=()=>previewNote(active)
+   symbol.onclick=()=>kind==='…'?overflow(notes.slice(2)):panel(data,note,kind)
+   rail.append(symbol)
+  })
+ }
+ drawMargin()
+}
+let closeTimer, openedAtY
+function previewNote(note){
+ for(const bar of $('#paint').children)bar.classList.toggle('active',bar.note===note)
+}
+function hide(){
+ clearTimeout(closeTimer)
+ palette.classList.add('resting')
+ closeTimer=setTimeout(()=>{palette.hidden=true},200)
+ target=null
+ if(active){active=null;draw()}
+}
+function show(range,anchor){
+ target=range
+ palette.replaceChildren()
+ const existing=data.notes.find(n=>n.start===range.start&&n.end===range.end)
+ const note=existing||{start:range.start,end:range.end}
+ for(const [kind,name] of Object.entries(labels)){
+  const b=btn(palette,'',()=>{
+   field.setSelectionRange(note.end,note.end);hide()
+   if(kind==='comment'||kind==='link'){panel(data,note,kind);return}
+   if(kind==='under')note.under=!note.under
+   else if(['gold','blue'].includes(kind))note.color=note.color===kind?null:kind
+   else note.sign=note.sign===kind?null:kind
+   if(note.sign===kind)signSet(note,kind)
+   commit(data,note)
+   if(kind==='↗'&&note.sign===kind)panel(data,note,kind)
+  })
+  icon(b,kind);el(b,'span',name);b.ariaLabel=name
+  b.setAttribute('aria-pressed',icons(note).includes(kind)||!!note[kind]||note.color===kind)
+ }
+ const format=btn(palette,'',()=>{
+  hide();frame('Format')
+  for(const key of ['bold','italic'])btn(thread,(note[key]?'✓ ':'')+key,()=>{note[key]=!note[key];commit(data,note);thread.close()})
+  btn(thread,'Web link',()=>{const v=prompt('https://',note.url||'https://');if(v===null)return;if(v&&!/^https?:\/\/[^ ]+$/i.test(v))return alert('Use an http or https address');note.url=v;commit(data,note);thread.close()})
+  if(note.url)external(thread,note.url)
+  for(const prefix of ['• ','1. '])btn(thread,prefix+'List',()=>{
+   thread.close()
+   const from=data.text.lastIndexOf('\n',note.start-1)+1
+   const positions=[from];for(let i=from;i<note.end-1;i++)if(data.text[i]==='\n')positions.push(i+1)
+   positions.reverse().forEach((p,i)=>{before=p;field.setRangeText(prefix==='• '?prefix:(positions.length-i)+'. ',p,p);field.oninput()})
+  })
+  btn(thread,'Collect',()=>collect(data,note))
+ })
+ el(format,'b','Aa');el(format,'span','Format');format.ariaLabel='Format'
+ present(anchor)
+}
+function present(anchor){openedAtY=window.scrollY
+ clearTimeout(closeTimer)
+ const opening=palette.hidden||palette.classList.contains('resting')
+ if(opening)palette.classList.add('resting')
+ palette.hidden=false
+ const width=palette.offsetWidth,height=palette.offsetHeight
+ const center=anchor.left+anchor.width/2
+ const left=Math.max(6,Math.min(innerWidth-width-6,center-width/2))
+ const below=anchor.top<height+12
+ palette.classList.toggle('below',below)
+ palette.style.left=left+'px'
+ palette.style.top=(below?anchor.bottom+8:anchor.top-height-8)+'px'
+ palette.style.setProperty('--origin',Math.max(12,Math.min(width-12,center-left))+'px')
+ if(opening){
+  palette.getBoundingClientRect()
+  palette.classList.remove('resting')
+ }
+}
+function inspect(note){
+ hide()
+ active=note
+ draw()
+ let line=rects(note.start,note.end)[0]
+ if(line.top<70||line.bottom>innerHeight-60){
+  window.scrollBy(0,line.top-innerHeight/2)
+  requestAnimationFrame(()=>{if(active===note)show(note,rects(note.start,note.end)[0])})
+  return
+ }
+ show(note,rects(note.start,note.end)[0])
+}
+// Quiet follows typing and ends with a deliberate gesture. Focus stays until Escape or a tap outside the page.
+let held=false,rest=null
+function wake(){held=false;rest=null;paper.classList.remove('quiet')}
+function selected(){
+ if(document.activeElement!==field||active)return
+ const start=field.selectionStart,end=field.selectionEnd
+ if(start===end){if(target&&!active)hide();return}
+ if(!field.value.slice(start,end).trim())return
+ if(!held)wake()
+ show({start,end},rects(start,end)[0])
+}
+field.addEventListener('select',selected)
+field.addEventListener('keyup',e=>{if(e.shiftKey)selected()})
+field.addEventListener('pointerup',()=>requestAnimationFrame(selected))
+palette.onpointerdown=e=>e.preventDefault()
+document.addEventListener('pointerdown',e=>{
+ if(!held||!e.target.closest('#page,#palette,#thread'))wake()
+ if(!palette.contains(e.target)&&!rail.contains(e.target))hide()
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){hide();wake()}
+})
+field.onbeforeinput=()=>{before=field.selectionStart}
+field.oninput=()=>{
+ const old=data.text, text=field.value
+ let start=0,end=old.length,tail=text.length
+ while(start<(before??old.length)&&old[start]===text[start]&&start<Math.min(end,tail))start++
+ while(end>start&&tail>start&&old[end-1]===text[tail-1]){end--;tail--}
+ const shift=text.length-old.length
+ if(!store&&data.notes.some(n=>n.start>=start&&n.end<=end&&(n.links?.length||n.comments?.length||collected(n)))&&!confirm('Remove the marked passage with its comments, collection references and links? Linked entries will remain.')){
+  field.value=old;before=null;draw();return
+ }
+ if(store){
+  const moved=UrsaAnchors.rebase(old,text,data.notes)
+  if(moved.some(n=>n.removed&&(n.comments?.length||n.links?.length||collected(n)))&&!confirm('Detach this passage? Its discussion and links will stay on the server.')){
+   field.value=old;before=null;draw();return
+  }
+  data.notes=moved.filter(n=>!n.removed)
+  for(const t of data.tags)t.pos=UrsaAnchors.rebasePos(old,text,t.pos)
+  before=null
+ }else{
+ for(const n of data.notes)if(n.id&&n.start>=start&&n.end<=end)
+  for(const c of db.collections)c.items=c.items.filter(i=>i.note!==n.id)
+ data.notes=data.notes.filter(n=>{
+  if(n.end<=start)return true
+  if(n.start>=end){n.start+=shift;n.end+=shift;return true}
+  if(n.start>=start&&n.end<=end)return false
+  if(n.start>=start)n.start=start
+  n.end=n.end>end?n.end+shift:tail
+  return n.end>n.start
+ })
+ before=null
+ for(const tag of data.tags)tag.pos=Math.max(0,Math.min(text.length,tag.pos>=end?tag.pos+shift:tag.pos>start?start:tag.pos))
+ }
+ movePhoto(data,start,end,shift,text)
+ const fresh=!entries.includes(data);data.text=text
+ hide()
+ draw()
+ save()
+ if(fresh||data.notes.some(n=>n.url)||$("#tools a"))toolsFor(data);rest=null;paper.classList.add('quiet')
+}
+function paragraph(){
+ let start=data.text.lastIndexOf('\n',point-1)+1
+ let end=data.text.indexOf('\n',point)
+ if(end<0)end=data.text.length
+ if(end>start)show({start,end},add.getBoundingClientRect())
+}
+function position(y){
+ const lineHeight=parseFloat(getComputedStyle(field).lineHeight)
+ const top=Math.max(0,Math.floor(y/lineHeight)*lineHeight)
+ moveDots(top+'px')
+ away([...rail.querySelectorAll('.symbol')].some(el=>Math.abs(el.offsetTop-top)<lineHeight/2))
+ let low=0,high=data.text.length
+ const baseline=mirror.getBoundingClientRect().top+top
+ while(low<high){
+  const mid=Math.floor((low+high)/2)
+  if(rects(mid,mid+1)[0]?.bottom<baseline)low=mid+1
+  else high=mid
+ }
+ point=low
+}
+$('#page').onpointermove=e=>{
+ if(e.target.closest('#left button:not(#dot)'))return
+ if(!box.hidden||e.pointerType==='touch'||(!palette.hidden&&!palette.classList.contains('resting')))return
+ if(e.target.closest('.symbol')){away(true);return}
+ position(e.clientY-mirror.getBoundingClientRect().top)
+ if(mode==='Margin'&&rail.contains(e.target))paragraph()
+}
+$('#left').addEventListener('click',e=>{
+ if(e.target===$('#left')){position(e.clientY-mirror.getBoundingClientRect().top);$('#dot').click()}
+})
+field.onclick=()=>{
+ if(field.selectionStart===field.selectionEnd){
+  const i=field.selectionStart
+  const line=rects(i,i+1)[0]
+  if(line)position(line.top-mirror.getBoundingClientRect().top)
+ }
+}
+add.onclick=()=>{hide();paragraph()}
+for(const b of document.querySelectorAll('nav button')){
+ b.onclick=()=>{
+  mode=b.textContent
+  for(const tab of $('nav').children)tab.setAttribute('aria-pressed',tab===b)
+  add.textContent={Plus:'＋',Dot:'•',Line:'',Margin:'⋯'}[mode]
+  add.className=mode.toLowerCase()
+ }
+}
+$('nav button:nth-child(2)').click()
+$('#theme').onclick=()=>{if(db.cloud)toggleCloudNight();else if(db.frost)db.frostNight=!db.frostNight;else db.dark=!db.dark;appearance();saveDisplay()}
+$('#focus').onclick=()=>{field.focus();held=true;paper.classList.add('quiet')}
+
+window.addEventListener('resize',()=>{hide();draw()})
+window.addEventListener('scroll',()=>{if(!palette.hidden&&window.scrollY!==openedAtY)hide()})
+
+const browse=$('#browse'),box=$('#topicBox'),input=$('#topicBox input')
+const clean=s=>s.trim().replace(/\s+/g,' '), norm=s=>clean(s).toLowerCase()
+const names=(rows=entries)=>[...new Set(rows.flatMap(e=>e.tags.map(t=>t.name)))].sort((a,b)=>a.localeCompare(b,'ru'))
+const has=(e,n)=>e.tags.some(t=>t.name===n)
+function el(parent,tag,text='',click){
+ const node=document.createElement(tag);node.textContent=text;parent.append(node)
+ if(click){node.type='button';node.onclick=click}
+ return node
+}
+const btn=(p,label,fn)=>el(p,'button',label,fn)
+function drawTags(){
+ document.querySelectorAll('#left .tag').forEach(b=>b.remove())
+ let bottom=0
+ for(const tag of [...data.tags].sort((a,b)=>a.pos-b.pos)){
+  const line=rects(tag.pos,tag.pos+1)[0]
+  if(!line)continue
+  const b=btn($('#left'),tag.name,()=>openTopic(tag.name,true))
+  b.className='tag'
+  const top=Math.max(bottom,line.top-mirror.getBoundingClientRect().top-5)
+  b.style.top=top+'px';bottom=top+b.offsetHeight
+ }
+ $('#page').style.minHeight=bottom+'px'
+ // On a phone the topics follow the last line, see journal-devices.css.
+ $('#page').style.setProperty('--text-end',mirror.offsetHeight+photoGap+'px')
+ $('#page').style.setProperty('--labels',$('#left').offsetHeight+'px')
+}
+$('#dot').onclick=()=>{
+ const pos=point?data.text.lastIndexOf('\n',point-1)+1:0
+ input.value=''
+ function apply(name){
+  if(!name)return
+  if(!has(data,name))data.tags.push({name,pos})
+  save();box.hidden=true;draw()
+ }
+ input.oninput=()=>{
+  $('#apply').hidden=!clean(input.value)||names().some(n=>norm(n)===norm(input.value))
+  const list=$('#choices');list.replaceChildren()
+  for(const name of names().filter(n=>norm(n).includes(norm(input.value)))){
+   if(has(data,name))btn(list,'Remove · '+name,()=>{data.tags=data.tags.filter(t=>t.name!==name);save();box.hidden=true;draw()})
+   else btn(list,name,()=>apply(name))
+  }
+ }
+ box.querySelector('form').onsubmit=e=>{e.preventDefault();apply(names().find(n=>norm(n)===norm(input.value))||clean(input.value))}
+ input.oninput();box.style.top=$('#dot').style.top;box.hidden=false;input.focus()
+ box.scrollIntoView({block:'nearest'})
+}
+$('#cancel').onclick=()=>box.hidden=true
+document.addEventListener('pointerdown',e=>{if(!box.contains(e.target)&&e.target!==$('#dot'))box.hidden=true})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')box.hidden=true})
+let selection=[],overview=false,origin=null,returnTo=null,writing=data
+function editor(e,back=null,y=0){
+ hide();wake();$('#trace')?.remove();browse.hidden=true;$('main').hidden=false
+ field=upperField;data=e;field.value=e.text;returnTo=back;$('#back').hidden=!back
+ sources(e);stamp();toolsFor(e)
+  before=null;point=0;$('#dot').style.top='0';draw();scrollTo(0,y)
+}
+$('#back').onclick=()=>returnTo?.()
+function page(view){
+ browse.dataset.view=view;browse.classList.remove('memories');browse.toggleAttribute('data-day',view==='Journal'&&/^\d{4}-\d{2}-\d{2}$/.test(period))
+ browse.onpointerdown=browse.onkeydown=null;hide();wake();$('main').hidden=true;browse.hidden=false;browse.replaceChildren();stamp();scrollTo(0,0)
+}
+function catalog(q='',y=0){
+ page('Topics');library();el(browse,'h1','Topics').className='section'
+ const search=el(browse,'input');search.placeholder='Search topics';search.value=q
+ const list=el(browse,'div')
+ refresh=()=>catalog(search.value,y)
+ browse.onpointerdown=browse.onkeydown=()=>{const top=scrollY;refresh=()=>catalog(search.value,top)}
+ search.oninput=()=>{
+ list.replaceChildren()
+ for(const n of names().filter(n=>norm(n).includes(norm(search.value)))){
+  const row=el(list,'div');row.className='item'
+  btn(row,n+'   ·   '+entries.filter(e=>has(e,n)).length,()=>{const y=scrollY;origin=()=>catalog(search.value,y);openTopic(n)})
+  btn(row,'Rename / Merge',()=>{
+   const value=clean(prompt('New name or existing topic to merge into',n)||'')
+   if(!value||value===n)return
+   const other=names().find(a=>a!==n&&norm(a)===norm(value))
+   if(other&&!confirm('Merge “'+n+'” into “'+other+'” in all entries?'))return
+   for(const e of entries){
+    if(other&&has(e,other))e.tags=e.tags.filter(t=>t.name!==n)
+    for(const t of e.tags)if(t.name===n)t.name=other||value
+   }
+   for(const list of [db.defaults,excluded,selection])for(let i=0;i<list.length;i++)if(list[i]===n)list[i]=other||value
+   if(store)renameStoredTopic(n,value,other)
+   save();catalog(search.value)
+  })
+ }
+ }
+ search.oninput();scrollTo(0,y)
+}
+function openTopic(n,fromSheet=false){
+ if(fromSheet){const e=data,y=scrollY,b=returnTo;origin=()=>editor(e,b,y)}
+ selection=[n];overview=false;feed()
+}
+function feed(y=0){
+ const prev=origin,filters=[...selection],mode=overview
+ const restore=where=>{period=snapshot.period;query=snapshot.query;excluded=snapshot.excluded;origin=prev;selection=filters;overview=mode;feed(where)}
+ page('Journal')
+ if(prev)btn(browse,'← Back',prev)
+ el(browse,'h1',selection.join(' + ')||'Journal').classList.toggle('section',!selection.length)
+ library()
+ const snapshot={period,query,excluded:[...excluded]}
+ refresh=()=>restore(y)
+ browse.onpointerdown=browse.onkeydown=()=>{const top=scrollY;refresh=()=>restore(top)}
+ const rows=entries.filter(matches)
+ controls(rows)
+ const modes=el(browse,'div');modes.className='modes'
+ for(const [i,label] of ['Feed','Overview'].entries()){
+  const b=btn(modes,label,()=>{arriving=!!i&&!overview;overview=!!i;feed()});b.setAttribute('aria-pressed',overview===!!i)
+ }
+ el(modes,'small','  '+rows.length+(rows.length===1?' entry':' entries'))
+ if(selection.length>1)btn(browse,'Clear intersection',()=>{selection=selection.slice(0,1);feed()})
+ const related=names(rows).filter(n=>!selection.includes(n))
+ if(related.length){
+ const d=el(browse,'details');d.className='topics';el(d,'summary',selection.length?'Related topics':'Filter by topic')
+ for(const n of related)btn(d,n+' · '+rows.filter(e=>has(e,n)).length,()=>{selection=[...selection,n];feed()})
+ }
+ arrangeFeed()
+ if(!rows.length)el(browse,'p',period?'No entries for this period.':'No entries to show.')
+ if(overview)memories(rows,restore)
+ else for(const e of rows){
+ const b=btn(browse,'',()=>{const offset=scrollY;editor(e,()=>restore(offset))});b.className='entry'
+ cloudRows.set(b,e);paintSky(b,e)
+ el(b,'time',new Date(e.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))
+ if(e.title)el(b,'strong',e.title+'\n')
+ readingEntry(b,e)
+ el(b,'time',[e.time,e.dream?'Dream':''].filter(Boolean).join(' · ')).className='clock'
+ const meta=el(b,'span',names([e]).join('  ·  '));meta.className='meta'
+ for(const kind of new Set(e.notes.flatMap(icons))){
+  const sign=drawSign(kind);sign.removeAttribute('aria-hidden');sign.setAttribute('role','img');sign.setAttribute('aria-label',labels[kind]);meta.append(sign)
+ }
+ }
+ scrollTo(0,y)
+}
+
+$('#journal').onclick=()=>{selection=[];overview=false;origin=null;query=period='';feed()}
+$('#sheet').onclick=()=>editor(writing)
+$('#new').onclick=()=>{
+ if(db.cloud&&!cloudMotion.matches){
+  const button=$('#new')
+  button.classList.remove('lit')
+  void button.offsetWidth
+  button.classList.add('lit')
+ }
+ if(entries.includes(writing)){
+ writing=entry('',today())
+ }
+ editor(writing);field.focus()
+}
+document.addEventListener('pointermove',e=>{
+ if(held||!paper.classList.contains('quiet')||!(e.movementX||e.movementY))return
+ rest??={x:e.clientX,y:e.clientY}
+ if(Math.hypot(e.clientX-rest.x,e.clientY-rest.y)>24)wake()
+})
+const labels={...signs,comment:'Comment',link:'Links',under:'Underline',gold:'Honey',blue:'Sky'}
+const thread=$('#thread')
+const icons=n=>[n.sign,n.comments?.length?'comment':null,n.links?.length?'link':null].filter(Boolean)
+const styleOf=n=>(n.color||'')+(n.under?' under':'')
+const today=()=>new Date().toLocaleDateString('sv-SE')
+const quote=(e,n)=>e.text.slice(n.start,n.end)
+function commit(e,n){
+ e.notes=e.notes.filter(a=>a!==n)
+ if(icons(n).length||n.color||n.under||n.bold||n.italic||n.url||collected(n))e.notes.push(n)
+ save()
+ if(browse.hidden){draw();toolsFor(data)}
+ else if(refresh)refresh()
+}
+function locationNow(){
+ if(!browse.hidden)return refresh
+ const e=data,b=returnTo,y=scrollY,index=field.selectionStart
+ return ()=>{editor(e,b,y);field.setSelectionRange(index,index)}
+}
+function jump(e,n){
+ const back=locationNow()
+ thread.close();editor(e,back)
+ if(n){
+  field.setSelectionRange(n.start,n.end);previewNote(n)
+  const r=rects(n.start,n.end)[0]
+  if(r)scrollBy(0,r.top-innerHeight*.35)
+ }
+}
+function sources(e){
+ const root=$('#sources');root.replaceChildren()
+ for(const from of entries)for(const n of from.notes)if(n.links?.includes(e.id))
+  btn(root,'↖ '+from.date+' · '+quote(from,n).slice(0,55),()=>jump(from,n))
+}
+function frame(title){
+ thread.className=''
+ thread.setAttribute('aria-label',title)
+ thread.replaceChildren()
+ const h=el(thread,'header',title);btn(h,'×',()=>thread.close())
+ const y=document.activeElement?.getBoundingClientRect().top||100
+ h.lastElementChild.ariaLabel='Close'
+ if(!thread.open)thread.showModal()
+ thread.style.top=Math.max(12,Math.min(y,innerHeight*.18))+'px'
+ thread.scrollTop=0
+}
+thread.onclick=e=>{if(e.target===thread){const r=thread.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)thread.close()}}
+thread.onclose=()=>{if(!active&&field.selectionStart===field.selectionEnd)previewNote(null)}
+function overflow(items){
+ frame('Marks on this line')
+ for(const {note,kind} of items)btn(thread,labels[kind]+' · '+quote(data,note),()=>panel(data,note,kind))
+}
+function panel(e,n,kind){
+ hide();frame(labels[kind]);previewNote(n)
+ el(thread,'blockquote',quote(e,n))
+ function connect(dest){(n.links??=[]).push(dest.id);commit(e,n);jump(dest)}
+ const start=btn(thread,'＋ Continue writing',()=>{
+  const dest=entry('',today())
+  dest.time=new Date().toTimeString().slice(0,5)
+  ;(n.continued??=[]).push(dest.id);entries.unshift(dest);writing=dest;connect(dest)
+  field.focus();field.scrollIntoView({block:'center'})
+ })
+ start.className='continue'
+ el(thread,'small','New entry linked to this passage')
+ if(signs[kind]){
+  btn(thread,'Edit marks',()=>{thread.close();inspect(n)})
+ }
+ const links=el(thread,'details');links.open=kind==='link'
+ el(links,'summary','Links · '+(n.links?.length||0))
+ for(const id of n.links||[]){
+  const dest=entries.find(x=>x.id===id)
+  if(dest)btn(links,label(dest),()=>jump(dest)).className='link'
+ }
+ const d=el(links,'details');el(d,'summary','Link existing entry')
+ for(const dest of entries.filter(x=>x!==e&&!n.links?.includes(x.id)))
+  btn(d,label(dest),()=>connect(dest)).className='link'
+ for(const c of n.comments||[]){el(thread,'time',c.date);el(thread,'p',c.text)}
+ const input=el(thread,'textarea');input.placeholder='Add a comment…'
+ function post(){
+  if(!input.value.trim())return
+  ;(n.comments??=[]).push({text:input.value.trim(),date:today()})
+  commit(e,n);thread.close()
+ }
+ btn(thread,'Add comment',post)
+ if(kind==='comment'){input.focus();input.scrollIntoView({block:'nearest'})}
+}
+let refresh
+function margins(filter='',year='',offset=0){
+ page('Marginalia');library();el(browse,'h1','Marginalia').className='section'
+ const controls=el(browse,'div')
+ function select(label,values,val){
+  const node=el(controls,'select');node.ariaLabel=label
+  el(node,'option',label).value=''
+  for(const [key,text] of Object.entries(values))el(node,'option',text).value=key
+  node.value=val;node.onchange=()=>margins(k.value,y.value);return node
+ }
+ const k=select('All marks',labels,filter)
+ const y=select('All years',Object.fromEntries(entries.map(e=>[e.date.slice(0,4),e.date.slice(0,4)])),year)
+ const legend=el(browse,'details');el(legend,'summary','Mark key')
+ for(const [key,name] of Object.entries(labels)){const b=btn(legend,'',()=>margins(key,year));icon(b,key);b.append(' '+name)}
+ let count=0
+ for(const e of entries.filter(e=>e.date.startsWith(year)&&matches(e)).sort((a,b)=>b.date.localeCompare(a.date))){
+  for(const n of [...e.notes].sort((a,b)=>a.start-b.start)){
+   if(filter&&!icons(n).includes(filter)&&!n[filter]&&n.color!==filter)continue
+   if(!icons(n).length&&!n.color&&!n.under)continue
+   count++
+   const row=el(browse,'div');row.className='fragment'
+   const when=el(row,'time',e.date)
+   if(n.sign)when.append(drawSign(n.sign))
+   const passage=btn(row,'',()=>jump(e,n));passage.className='entry'
+   el(passage,'span',quote(e,n)).className=styleOf(n)
+   const actions=el(row,'div');actions.className='actions'
+   for(const kind of ['comment','link']){
+    const b=btn(actions,'',()=>panel(e,n,kind));icon(b,kind)
+    b.append(' '+(n[kind+'s']?.length||labels[kind]))
+    b.ariaLabel=labels[kind]
+   }
+   btn(actions,'Collect',()=>collect(e,n))
+   btn(actions,'Edit marks',()=>{jump(e,n);inspect(n)})
+  }
+ }
+ if(!count)el(browse,'p','No matching passages')
+ scrollTo(0,offset)
+ const remember=()=>{const y=scrollY;return ()=>margins(filter,year,y)}
+ refresh=remember()
+ browse.onpointerdown=browse.onkeydown=()=>{refresh=remember()}
+}
+</script><script src="journal-light.js"></script><script src="journal-cloud.js"></script><script src="journal.js"></script><script src="journal-photo.js"></script><script src="journal-memories.js"></script><script src="journal-margin.js"></script><script src="journal-sync.js"></script></html>

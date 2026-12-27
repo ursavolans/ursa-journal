@@ -1,0 +1,12 @@
+# Example reverse proxy with automatic HTTPS. Replace the domain; keep the app port private.
+journal.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:4400 {
+		# SSE: deliver change events immediately
+		flush_interval -1
+	}
+	log {
+		# Caddy logs request lines only; never enable body logging.
+		output file /var/log/caddy/journal.log
+	}
+}

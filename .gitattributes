@@ -1,0 +1,2 @@
+# GitHub language stats: count the journal and its server, not third-party code.
+server/test/fixtures/** linguist-vendored
